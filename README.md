@@ -1,0 +1,58 @@
+# Kernal Konnect 4 🍿🍬
+
+Four in a row, PopMash style: popcorn vs candy on a glowing 7×6 board.
+Free browser game — no download, no sign-up. A PopMash game.
+
+**Play:** https://kernalkonnect4.pages.dev/ (target link; see Hosting below)
+
+## Modes
+- **🤖 Vs Computer** — Easy (casual mistakes), Medium (takes wins, blocks
+  threats, depth-3 search), Hard (alpha-beta minimax, depth 7 + positional
+  scoring; always takes immediate wins and blocks single immediate threats).
+- **👥 Pass & Play** — two players, one phone.
+- **🌐 Play a Friend** — create a room, share the invite link or 6-character
+  code. Your friend picks their own name and joins. Host-authoritative over
+  multi-relay MQTT (broker.emqx.io, broker-cn.emqx.io, test.mosquitto.org —
+  all connected at once, publish on every relay, dedupe by message id / state
+  sequence). Refresh mid-game keeps you in the game; rooms rejoin for 7 days;
+  opponent-away notice offers Wait or Computer-fills-in (friend can rejoin and
+  reclaim their seat).
+
+## Rules
+Drop a disc into a column; it falls to the lowest empty spot. First to four
+in a row — horizontal, vertical, or diagonal — wins the round. Full board
+with no four is a draw. Scores tally across rounds; first player alternates
+every round; rematch button after each round.
+
+## Files
+- `index.html` — the whole game (single file, engine + UI + online rooms)
+- `manifest.json`, `sw.js` (cache `kernalkonnect4-v1.0.0`, network-first
+  navigation so refresh loads the newest version)
+- `icon.svg` / `og-card.svg` — SVG wrappers embedding the PNG art as data
+  URIs, so a text-only GitHub snapshot push carries the artwork
+- `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `og-card.png`
+  (1200×630) — binary originals. **PWA icon limit, honestly:** the GitHub
+  snapshot push is UTF-8 only and cannot carry these PNGs. The manifest lists
+  the SVG icon first plus the PNGs; on a GitHub-only deploy the PNG entries
+  404 (some browsers then refuse install / iOS home-screen icon falls back),
+  and `og:image` (og-card.png) won't render in link previews until the PNGs
+  are uploaded (e.g. Cloudflare Pages direct upload of this folder, or
+  GitHub web upload). Everything else works from the text files alone.
+- `test-engine.js` — headless tests: `node test-engine.js` (33 checks:
+  win detection all directions + edges/corners, draw, illegal/full column,
+  AI takes win / blocks horizontal+vertical+diagonal, 6 scripted trap lines
+  vs Hard, AI-vs-AI complete games, Hard latency)
+
+## Version
+v1.0.0 — footer stamp in `index.html` (`APP_VERSION`), `sw.js` cache name
+must match on every update; bump the patch each release.
+
+## Hosting (target)
+GitHub repo `gregorykarras7-sudo/kernal-konnect-4` + Cloudflare Pages project
+`kernalkonnect4` (production branch `main`, no build command, output `/`),
+giving https://kernalkonnect4.pages.dev/. Invite/share links use that clean
+domain only — never a personal name or GitHub username.
+
+Analytics: invisible GoatCounter (`cribclash.goatcounter.com`) with
+`?src=` first-touch tagging (`/src/kernalkonnect4/<src>`), same pattern as the
+other PopMash games.

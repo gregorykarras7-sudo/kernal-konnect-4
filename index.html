@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kernal Konnect 4 — Four in a Row, PopMash Style</title>
+<meta name="description" content="Free four-in-a-row drop-disc game: popcorn vs candy. Play the computer, pass &amp; play, or invite a friend with a link. No download, no sign-up.">
+<meta name="theme-color" content="#0a0c28">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kernal Konnect 4 — Four in a Row, PopMash Style">
+<meta property="og:description" content="Drop popcorn, line up four, pop your friend's plans. Vs computer, pass &amp; play, or Play a Friend with a link. Free, no download.">
+<meta property="og:url" content="https://kernalkonnect4.pages.dev/">
+<meta property="og:image" content="https://kernalkonnect4.pages.dev/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kernal Konnect 4 — popcorn and candy discs on a glowing four-in-a-row board">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kernal Konnect 4 — Four in a Row, PopMash Style">
+<meta name="twitter:description" content="Drop popcorn, line up four. Vs computer, pass &amp; play, or Play a Friend with a link. Free, no download.">
+<meta name="twitter:image" content="https://kernalkonnect4.pages.dev/og-card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0a0c28;--cyan:#00dcff;--violet:#a06bff;--pink:#ff2d96;--gold:#ffd23c;--text:#f2f5ff;--muted:#aab6e8;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.16)}
+body{font-family:'Rajdhani',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden;background-image:radial-gradient(900px 500px at 50% -10%,rgba(160,107,255,.35),transparent 60%),radial-gradient(700px 400px at 90% 110%,rgba(255,45,150,.25),transparent 60%),radial-gradient(600px 400px at 5% 100%,rgba(0,220,255,.22),transparent 60%)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.3;background-image:linear-gradient(rgba(0,220,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(0,220,255,.12) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 34px;position:relative;z-index:2}
+.hidden{display:none!important}
+header{text-align:center;padding-top:6px}
+.logo{width:104px;height:104px;border-radius:26%;box-shadow:0 0 0 3px rgba(255,210,60,.55),0 0 40px rgba(255,45,150,.5),0 16px 36px rgba(0,0,0,.55);animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+h1{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(34px,9vw,52px);letter-spacing:2px;margin-top:12px;line-height:1.05;background:linear-gradient(92deg,var(--gold),#fff 45%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(255,210,60,.35))}
+.tag{font-size:clamp(18px,4.6vw,23px);font-weight:700;color:var(--gold);letter-spacing:.5px;margin-top:4px}
+.sub{color:var(--muted);font-size:17px;font-weight:600;margin:10px auto 0;max-width:460px;text-align:center;line-height:1.35}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:16px;backdrop-filter:blur(8px)}
+.card h2{font-family:'Orbitron',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:8px}
+label.flabel{display:block;font-weight:700;color:var(--muted);font-size:15px;margin:4px 0 6px}
+input[type=text]{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);font-family:inherit;font-size:19px;font-weight:700;outline:none}
+input[type=text]:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,220,255,.25)}
+.btn{display:block;width:100%;border:0;cursor:pointer;font-family:inherit;font-weight:700;font-size:20px;padding:15px 18px;border-radius:16px;color:#0a0c28;background:var(--gold);box-shadow:0 0 22px rgba(255,210,60,.45);margin-top:12px;text-align:center;text-decoration:none}
+.btn small{display:block;font-size:14px;font-weight:700;opacity:.75}
+.btn:active{transform:scale(.985)}
+.btn.pink{background:var(--pink);color:#fff;box-shadow:0 0 22px rgba(255,45,150,.5)}
+.btn.cyan{background:var(--cyan);box-shadow:0 0 22px rgba(0,220,255,.45)}
+.btn.violet{background:var(--violet);color:#fff;box-shadow:0 0 22px rgba(160,107,255,.5)}
+.btn.ghost{background:rgba(255,255,255,.1);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+.btn.small{font-size:17px;padding:11px 14px;margin-top:8px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.seg{display:flex;gap:8px;margin-top:10px}
+.seg button{flex:1;padding:12px 4px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted);font-family:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.seg button.on{background:var(--cyan);color:#0a0c28;border-color:var(--cyan);box-shadow:0 0 18px rgba(0,220,255,.5)}
+details.friend{margin-top:16px}
+details.friend>summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;font-size:20px;padding:15px 18px;border-radius:16px;color:#fff;background:var(--violet);box-shadow:0 0 22px rgba(160,107,255,.5)}
+details.friend>summary::-webkit-details-marker{display:none}
+details.friend>summary small{display:block;font-size:14px;opacity:.8}
+.codein{text-transform:uppercase;letter-spacing:4px;text-align:center}
+.note{color:var(--muted);font-weight:600;font-size:15px;line-height:1.4;margin-top:8px}
+.err{color:#ff8fb8;font-weight:700;margin-top:8px;min-height:20px}
+.banner{border:1px solid var(--gold);background:rgba(255,210,60,.12);border-radius:16px;padding:14px;margin-top:16px;font-weight:700;font-size:17px;line-height:1.4}
+footer{margin-top:28px;text-align:center;color:#6f7bb8;font-size:14px;font-weight:600;line-height:1.6}
+footer a{color:var(--cyan);text-decoration:none}
+/* game screen */
+.topbar{display:flex;align-items:center;gap:10px}
+.topbar .title{font-family:'Orbitron',sans-serif;font-weight:900;font-size:20px;letter-spacing:1px;flex:1;background:linear-gradient(92deg,var(--gold),#fff 50%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.iconbtn{border:1px solid var(--line);background:rgba(255,255,255,.1);color:var(--text);font-family:inherit;font-weight:700;font-size:16px;padding:10px 14px;border-radius:999px;cursor:pointer}
+.scorebar{display:flex;gap:10px;margin-top:14px}
+.pcard{flex:1;border-radius:16px;padding:10px 12px;border:2px solid var(--line);background:rgba(0,0,0,.3);text-align:center;transition:box-shadow .2s,border-color .2s}
+.pcard .pname{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .pscore{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:900}
+.pcard.p1 .pscore{color:var(--gold)} .pcard.p2 .pscore{color:var(--pink)}
+.pcard.turn.p1{border-color:var(--gold);box-shadow:0 0 20px rgba(255,210,60,.55)}
+.pcard.turn.p2{border-color:var(--pink);box-shadow:0 0 20px rgba(255,45,150,.55)}
+.draws{align-self:center;text-align:center;color:var(--muted);font-weight:700;font-size:14px;min-width:52px}
+.draws b{display:block;font-size:20px;color:var(--text)}
+.status{text-align:center;font-size:21px;font-weight:700;margin:14px 0 4px;min-height:30px}
+.net{text-align:center;color:var(--muted);font-weight:700;font-size:15px;min-height:22px}
+.net.on{color:#5df2a6}.net.off{color:#ff8fb8}
+.boardwrap{position:relative;max-width:500px;margin:8px auto 0}
+.preview{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 10px;height:44px;align-items:center}
+.preview .slot{display:flex;justify-content:center}
+.ghostdisc{width:min(40px,9vw);height:min(40px,9vw);border-radius:50%;opacity:0;transform:translateY(-6px);transition:opacity .12s,transform .12s;display:flex;align-items:center;justify-content:center;font-size:min(22px,5vw)}
+.ghostdisc.show{opacity:.95;transform:translateY(0);animation:hoverBob .7s ease-in-out infinite alternate}
+@keyframes hoverBob{from{margin-top:0}to{margin-top:6px}}
+.board{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px;border-radius:22px;background:linear-gradient(160deg,#1b2060,#10133f 60%,#0c0e33);border:1px solid rgba(0,220,255,.4);box-shadow:0 0 34px rgba(0,220,255,.25),0 18px 40px rgba(0,0,0,.55),inset 0 0 40px rgba(160,107,255,.25)}
+.cell{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 42%,#05061c 58%,#232a6e 78%,#39439c 100%);box-shadow:inset 0 4px 10px rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;position:relative}
+.cell.hl{background:radial-gradient(circle at 50% 42%,#0a2a3d 55%,#155e7a 80%,#00dcff 115%)}
+.disc{width:88%;height:88%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5.4vw,30px);line-height:1;user-select:none}
+.disc.p1{background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd23c 45%,#f39c12 85%);box-shadow:0 0 16px rgba(255,210,60,.75),inset 0 -5px 9px rgba(146,84,0,.55)}
+.disc.p2{background:radial-gradient(circle at 35% 30%,#ffd3e8,#ff2d96 48%,#b3005f 88%);box-shadow:0 0 16px rgba(255,45,150,.75),inset 0 -5px 9px rgba(90,0,45,.6)}
+.disc.drop{animation:dropIn .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes dropIn{0%{transform:translateY(var(--drop,-300%))}70%{transform:translateY(4%)}85%{transform:translateY(-3%)}100%{transform:translateY(0)}}
+.disc.win{animation:winPulse .55s ease-in-out infinite alternate;outline:3px solid #fff;outline-offset:-3px}
+@keyframes winPulse{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.14);filter:brightness(1.45)}}
+.colbtns{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px;z-index:3}
+.colbtns button{background:transparent;border:0;cursor:pointer;border-radius:14px;padding:0}
+.colbtns button:focus-visible{outline:3px solid var(--cyan);outline-offset:-3px}
+.colbtns button:disabled{cursor:default}
+.underbar{max-width:500px;margin:14px auto 0}
+.waitbox{text-align:center;border:1px dashed var(--violet);border-radius:18px;padding:16px;margin-top:14px;background:rgba(160,107,255,.1)}
+.waitbox .code{font-family:'Orbitron',sans-serif;font-size:34px;font-weight:900;letter-spacing:6px;color:var(--cyan)}
+.awaybox{border:1px solid var(--gold);background:rgba(255,210,60,.12);border-radius:16px;padding:14px;margin-top:14px;font-weight:700;line-height:1.4}
+/* sheets */
+.sheetwrap{position:fixed;inset:0;background:rgba(3,4,20,.72);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#12153f;border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:88dvh;overflow:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet h3{font-family:'Orbitron',sans-serif;font-size:20px;letter-spacing:1px;margin-bottom:10px}
+.sheet p{color:var(--muted);font-weight:600;line-height:1.45;margin:8px 0}
+.sheet textarea{width:100%;min-height:110px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);font-family:inherit;font-size:17px;font-weight:600;padding:12px;resize:vertical}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d2160;border:1px solid var(--cyan);color:var(--text);font-weight:700;font-size:16px;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){.logo,.ghostdisc.show{animation:none}.disc.drop{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HOME (always first) -->
+  <section id="homeScreen">
+    <header>
+      <img class="logo" src="icon.svg" alt="Kernal Konnect 4 logo">
+      <h1>KERNAL KONNECT 4</h1>
+      <div class="tag">🍿 Popcorn vs candy — first to four pops! 🍬</div>
+      <p class="sub">Drop a disc, line up <b>four in a row</b> — across, up &amp; down, or diagonal. Free, no download, no sign-up.</p>
+    </header>
+
+    <div id="inviteBanner" class="banner hidden"></div>
+    <div id="resumeBox" class="banner hidden"></div>
+
+    <div class="card">
+      <label class="flabel" for="myName">Your name (your opponent picks their own)</label>
+      <input type="text" id="myName" maxlength="18" placeholder="e.g. Alex" autocomplete="nickname">
+      <div id="homeErr" class="err" role="alert"></div>
+    </div>
+
+    <div class="card">
+      <h2>🤖 VS COMPUTER</h2>
+      <div class="seg" id="diffSeg" role="group" aria-label="Difficulty">
+        <button type="button" data-diff="easy">😊 Easy</button>
+        <button type="button" data-diff="medium">🧠 Medium</button>
+        <button type="button" data-diff="hard">🔥 Hard</button>
+      </div>
+      <button class="btn" id="playAiBtn" type="button">▶ Play vs Computer<small id="diffNote">Medium blocks your threats and takes its wins</small></button>
+      <button class="btn pink" id="playPassBtn" type="button">👥 Pass &amp; Play<small>Two players, one phone — hand it over each turn</small></button>
+    </div>
+
+    <details class="friend" id="friendDetails">
+      <summary>🌐 Play a Friend<small>Tap to open — create a room or join with a code</small></summary>
+      <div class="card">
+        <button class="btn violet" id="createRoomBtn" type="button">Create a room<small>Share the link or 6-letter code with your friend</small></button>
+        <label class="flabel" for="joinCode" style="margin-top:16px">…or join with a room code</label>
+        <input type="text" id="joinCode" class="codein" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">
+        <button class="btn cyan" id="joinRoomBtn" type="button">Join room</button>
+        <p class="note">Your friend taps your link, picks their own name, and joins. Refresh or lose signal mid-game and you can rejoin — the room stays open for 7 days.</p>
+      </div>
+    </details>
+
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost small" id="installBtn" type="button">📲 Install app</button>
+      <button class="btn ghost small" id="shareBtn" type="button">↗ Share game</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost small" id="howBtn" type="button">📖 How to play</button>
+      <button class="btn ghost small" id="menuBtnHome" type="button">☰ Menu &amp; settings</button>
+    </div>
+    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.0.0</span></footer>
+  </section>
+
+  <!-- GAME -->
+  <section id="gameScreen" class="hidden">
+    <div class="topbar">
+      <div class="title">🍿 KERNAL KONNECT 4</div>
+      <button class="iconbtn" id="menuBtn" type="button" aria-label="Menu and settings">☰ Menu</button>
+    </div>
+    <div class="scorebar">
+      <div class="pcard p1" id="pcard1"><div class="pname" id="pname1">🍿 Popcorn</div><div class="pscore" id="pscore1">0</div></div>
+      <div class="draws">draws<b id="drawCount">0</b><span id="roundLabel">Round 1</span></div>
+      <div class="pcard p2" id="pcard2"><div class="pname" id="pname2">🍬 Candy</div><div class="pscore" id="pscore2">0</div></div>
+    </div>
+    <div class="status" id="statusText" aria-live="polite"></div>
+    <div class="net" id="netText" aria-live="polite"></div>
+
+    <div id="waitBox" class="waitbox hidden">
+      <div style="font-weight:700;color:var(--muted)">Room code — share it or the invite link</div>
+      <div class="code" id="waitCode">------</div>
+      <div class="row">
+        <button class="btn cyan small" id="copyInviteBtn" type="button">📋 Copy invite</button>
+        <button class="btn violet small" id="shareInviteBtn" type="button">↗ Share invite</button>
+      </div>
+      <p class="note" id="waitNote">Waiting for your friend to join… they pick their own name.</p>
+    </div>
+
+    <div id="awayBox" class="awaybox hidden"></div>
+
+    <div class="boardwrap">
+      <div class="preview" id="previewRow" aria-hidden="true"></div>
+      <div class="board" id="board" role="grid" aria-label="Kernal Konnect 4 board, 7 columns by 6 rows"></div>
+      <div class="colbtns" id="colBtns"></div>
+    </div>
+
+    <div class="underbar">
+      <button class="btn hidden" id="rematchBtn" type="button">🔁 Rematch<small>First player swaps every round</small></button>
+      <div class="row">
+        <button class="btn ghost small" id="newRoundBtn" type="button">↺ Restart round</button>
+        <button class="btn ghost small" id="leaveBtn" type="button">← Leave game</button>
+      </div>
+      <p class="note" style="text-align:center">Tap a column to drop · keys 1–7 work too · settings live in the ☰ Menu</p>
+    </div>
+    <footer>Kernal Konnect 4 · <span id="footVer2">v1.0.0</span></footer>
+  </section>
+</div>
+
+<div id="sheetWrap" class="sheetwrap hidden"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script id="kd-engine">
+/* ===== Kernal Konnect 4 engine (pure, headless-testable) =====
+   Board: array of 42, index = row*7+col, row 0 = top, row 5 = bottom.
+   Cells: 0 empty, 1 = popcorn, 2 = candy. */
+var KD_COLS = 7, KD_ROWS = 6;
+var KD_ORDER = [3, 2, 4, 1, 5, 0, 6]; /* centre-first: better alpha-beta pruning */
+function kdEmptyBoard() { return new Array(42).fill(0); }
+function kdDropRow(board, col) {
+  if (col < 0 || col >= KD_COLS) return -1;
+  for (var r = KD_ROWS - 1; r >= 0; r--) if (board[r * KD_COLS + col] === 0) return r;
+  return -1; /* full column: illegal */
+}
+function kdValidCols(board) {
+  var out = [];
+  for (var c = 0; c < KD_COLS; c++) if (kdDropRow(board, c) >= 0) out.push(c);
+  return out;
+}
+function kdApply(board, col, player) {
+  var r = kdDropRow(board, col);
+  if (r < 0) return null;
+  var next = board.slice();
+  next[r * KD_COLS + col] = player;
+  return { board: next, row: r, col: col };
+}
+var KD_DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+function kdFindWin(board) {
+  for (var r = 0; r < KD_ROWS; r++) for (var c = 0; c < KD_COLS; c++) {
+    var p = board[r * KD_COLS + c];
+    if (!p) continue;
+    for (var d = 0; d < 4; d++) {
+      var dr = KD_DIRS[d][0], dc = KD_DIRS[d][1];
+      var r3 = r + 3 * dr, c3 = c + 3 * dc;
+      if (r3 < 0 || r3 >= KD_ROWS || c3 < 0 || c3 >= KD_COLS) continue;
+      var cells = [r * KD_COLS + c];
+      var ok = true;
+      for (var k = 1; k < 4; k++) {
+        var idx = (r + k * dr) * KD_COLS + (c + k * dc);
+        if (board[idx] !== p) { ok = false; break; }
+        cells.push(idx);
+      }
+      if (ok) return { player: p, cells: cells };
+    }
+  }
+  return null;
+}
+function kdIsFull(board) { return board.every(function (v) { return v !== 0; }); }
+function kdIsDraw(board) { return kdIsFull(board) && !kdFindWin(board); }
+function kdWinningCols(board, player) {
+  return kdValidCols(board).filter(function (c) {
+    var m = kdApply(board, c, player);
+    var w = m && kdFindWin(m.board);
+    return !!(w && w.player === player);
+  });
+}
+/* Positional scoring: every 4-window + centre-column bonus. */
+function kdScoreWindow(cells, player) {
+  var opp = player === 1 ? 2 : 1, mine = 0, theirs = 0, empty = 0;
+  for (var i = 0; i < 4; i++) {
+    if (cells[i] === player) mine++;
+    else if (cells[i] === opp) theirs++;
+    else empty++;
+  }
+  if (mine === 4) return 100000;
+  if (theirs === 4) return -100000;
+  if (mine === 3 && empty === 1) return 120;
+  if (theirs === 3 && empty === 1) return -140;
+  if (mine === 2 && empty === 2) return 14;
+  if (theirs === 2 && empty === 2) return -16;
+  if (mine === 1 && empty === 3) return 2;
+  return 0;
+}
+function kdEvaluate(board, player) {
+  var score = 0, r, c, k;
+  for (r = 0; r < KD_ROWS; r++) if (board[r * KD_COLS + 3] === player) score += 7;
+  for (r = 0; r < KD_ROWS; r++) for (c = 0; c < KD_COLS; c++) {
+    for (var d = 0; d < 4; d++) {
+      var dr = KD_DIRS[d][0], dc = KD_DIRS[d][1];
+      var r3 = r + 3 * dr, c3 = c + 3 * dc;
+      if (r3 < 0 || r3 >= KD_ROWS || c3 < 0 || c3 >= KD_COLS) continue;
+      var cells = [];
+      for (k = 0; k < 4; k++) cells.push(board[(r + k * dr) * KD_COLS + (c + k * dc)]);
+      score += kdScoreWindow(cells, player);
+    }
+  }
+  return score;
+}
+function kdMinimax(board, depth, alpha, beta, toMove, aiPlayer) {
+  var win = kdFindWin(board);
+  if (win) return win.player === aiPlayer ? 1000000 + depth * 1000 : -1000000 - depth * 1000;
+  var valid = kdValidCols(board);
+  if (!valid.length) return 0; /* draw */
+  if (depth === 0) return kdEvaluate(board, aiPlayer);
+  var ordered = KD_ORDER.filter(function (c) { return valid.indexOf(c) >= 0; });
+  var i, m, s;
+  if (toMove === aiPlayer) {
+    var best = -Infinity;
+    for (i = 0; i < ordered.length; i++) {
+      m = kdApply(board, ordered[i], toMove);
+      s = kdMinimax(m.board, depth - 1, alpha, beta, toMove === 1 ? 2 : 1, aiPlayer);
+      if (s > best) best = s;
+      if (best > alpha) alpha = best;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  var worst = Infinity;
+  for (i = 0; i < ordered.length; i++) {
+    m = kdApply(board, ordered[i], toMove);
+    s = kdMinimax(m.board, depth - 1, alpha, beta, toMove === 1 ? 2 : 1, aiPlayer);
+    if (s < worst) worst = s;
+    if (worst < beta) beta = worst;
+    if (alpha >= beta) break;
+  }
+  return worst;
+}
+function kdBestMove(board, player, depth) {
+  var valid = kdValidCols(board);
+  if (!valid.length) return -1;
+  var wins = kdWinningCols(board, player);
+  if (wins.length) return wins[0]; /* always take the immediate win */
+  var opp = player === 1 ? 2 : 1;
+  var threats = kdWinningCols(board, opp);
+  if (threats.length === 1) return threats[0]; /* always block a single immediate threat */
+  var ordered = KD_ORDER.filter(function (c) { return valid.indexOf(c) >= 0; });
+  var bestCol = ordered[0], bestScore = -Infinity;
+  for (var i = 0; i < ordered.length; i++) {
+    var m = kdApply(board, ordered[i], player);
+    var s = kdMinimax(m.board, depth - 1, -Infinity, Infinity, opp, player);
+    if (s > bestScore) { bestScore = s; bestCol = ordered[i]; }
+  }
+  return bestCol;
+}
+/* difficulty: easy = casual mistakes, medium = depth 3 (wins/blocks),
+   hard = depth 7 alpha-beta + positional scoring. rng injectable for tests. */
+function kdChooseAiMove(board, player, difficulty, rng) {
+  rng = rng || Math.random;
+  var valid = kdValidCols(board);
+  if (!valid.length) return -1;
+  if (difficulty === 'easy') {
+    var wins = kdWinningCols(board, player);
+    if (wins.length && rng() < 0.55) return wins[0]; /* sometimes spots the win */
+    if (rng() < 0.72) return valid[Math.floor(rng() * valid.length)]; /* casual: mostly wanders */
+    return kdBestMove(board, player, 2);
+  }
+  if (difficulty === 'medium') {
+    if (rng() < 0.08) { /* rare human-ish slip, but never gives up a win/block below */
+      var w = kdWinningCols(board, player), t = kdWinningCols(board, player === 1 ? 2 : 1);
+      if (!w.length && !t.length) return valid[Math.floor(rng() * valid.length)];
+    }
+    return kdBestMove(board, player, 3);
+  }
+  return kdBestMove(board, player, 7);
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { kdEmptyBoard, kdDropRow, kdValidCols, kdApply, kdFindWin, kdIsFull, kdIsDraw, kdWinningCols, kdEvaluate, kdBestMove, kdChooseAiMove };
+}
+</script>
+
+<script>
+'use strict';
+var APP_VERSION = 'v1.0.0';
+var APP_URL = 'https://kernalkonnect4.pages.dev/';
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+
+/* ---------- settings (sound / vibration, clear ON/OFF) ---------- */
+var settings = { sound: true, vibrate: true };
+try { Object.assign(settings, JSON.parse(localStorage.getItem('kernalkonnect4_settings_v1') || '{}')); } catch (e) {}
+function saveSettings() { try { localStorage.setItem('kernalkonnect4_settings_v1', JSON.stringify(settings)); } catch (e) {} }
+var audioCtx = null;
+function pop(freq, dur) {
+  if (!settings.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(Math.max(60, freq * 0.45), audioCtx.currentTime + dur);
+    g.gain.setValueAtTime(0.22, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function buzz(ms) { if (settings.vibrate && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} } }
+function sfx(kind) {
+  if (kind === 'drop') { pop(520, 0.14); buzz(18); }
+  else if (kind === 'win') { [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { pop(f, 0.22); }, i * 110); }); buzz([40, 60, 40, 60, 90]); }
+  else if (kind === 'lose') { [392, 330, 262].forEach(function (f, i) { setTimeout(function () { pop(f, 0.22); }, i * 130); }); buzz(70); }
+  else if (kind === 'bad') { pop(160, 0.12); buzz(35); }
+}
+
+/* ---------- game state ---------- */
+/* G is the shared/authoritative state. Online: host owns it, guest mirrors. */
+var G = null;          /* {board,turn,names,scores,draws,round,first,winner,winCells,last,phase,guestJoined,aiSeat} */
+var mode = null;       /* 'ai' | 'pass' | 'online' */
+var difficulty = 'medium';
+try { difficulty = localStorage.getItem('kernalkonnect4_diff_v1') || 'medium'; } catch (e) {}
+var myName = '';
+try { myName = localStorage.getItem('kernalkonnect4_name_v1') || ''; } catch (e) {}
+var isHost = false, myPlayer = 1;   /* online: host=1 popcorn, guest=2 candy */
+var roomCode = '', roomToken = '', guestId = '';
+var hoverCol = -1, aiTimer = null, animating = false;
+
+function freshState(names) {
+  return { board: kdEmptyBoard(), turn: 1, names: names, scores: [0, 0], draws: 0, round: 1, first: 1, winner: 0, winCells: [], last: -1, phase: 'playing', guestJoined: false, aiSeat: 0 };
+}
+function resetRound() {
+  G.board = kdEmptyBoard(); G.winner = 0; G.winCells = []; G.last = -1;
+  G.turn = G.first; G.phase = 'playing';
+}
+function discEmoji(p) { return p === 1 ? '🍿' : '🍬'; }
+function playerLabel(p) { return discEmoji(p) + ' ' + (G.names[p - 1] || (p === 1 ? 'Popcorn' : 'Candy')); }
+
+/* ---------- persistence: refresh keeps you in game; fresh visit = home first ---------- */
+var SESSION_KEY = 'kernalkonnect4_session_v1';
+function saveSession() {
+  if (!G || !mode) return;
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      ts: Date.now(), mode: mode, difficulty: difficulty, myName: myName,
+      isHost: isHost, myPlayer: myPlayer, roomCode: roomCode, roomToken: roomToken, guestId: guestId, G: G
+    }));
+  } catch (e) {}
+}
+function loadSession() {
+  try {
+    var s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    if (!s || !s.G || Date.now() - s.ts > 7 * 24 * 3600 * 1000) return null;
+    return s;
+  } catch (e) { return null; }
+}
+function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+function markInGame(on) { try { on ? sessionStorage.setItem('kernalkonnect4_in_game', '1') : sessionStorage.removeItem('kernalkonnect4_in_game'); } catch (e) {} }
+function wasInGame() { try { return sessionStorage.getItem('kernalkonnect4_in_game') === '1'; } catch (e) { return false; } }
+
+/* ---------- rendering ---------- */
+function buildBoard() {
+  var b = $('board'); b.innerHTML = '';
+  for (var i = 0; i < 42; i++) { var d = document.createElement('div'); d.className = 'cell'; d.id = 'cell' + i; b.appendChild(d); }
+  var pv = $('previewRow'); pv.innerHTML = '';
+  for (var c = 0; c < 7; c++) { var s = document.createElement('div'); s.className = 'slot'; s.innerHTML = '<div class="ghostdisc" id="ghost' + c + '"></div>'; pv.appendChild(s); }
+  var cb = $('colBtns'); cb.innerHTML = '';
+  for (var k = 0; k < 7; k++) {
+    (function (col) {
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.setAttribute('aria-label', 'Drop in column ' + (col + 1));
+      btn.addEventListener('click', function () { onColumnTap(col); });
+      btn.addEventListener('pointerenter', function () { hoverCol = col; renderPreview(); });
+      btn.addEventListener('pointerleave', function () { if (hoverCol === col) hoverCol = -1; renderPreview(); });
+      btn.addEventListener('focus', function () { hoverCol = col; renderPreview(); });
+      cb.appendChild(btn);
+    })(k);
+  }
+}
+function myTurnNow() {
+  if (!G || G.phase !== 'playing') return false;
+  if (mode === 'pass') return true;
+  if (mode === 'ai') return G.turn === 1;
+  if (mode === 'online') return G.turn === myPlayer && G.guestJoined && G.aiSeat !== myPlayer;
+  return false;
+}
+function renderPreview() {
+  for (var c = 0; c < 7; c++) {
+    var g = $('ghost' + c); if (!g) continue;
+    var show = c === hoverCol && myTurnNow() && kdDropRow(G.board, c) >= 0;
+    g.className = 'ghostdisc' + (show ? ' show disc p' + G.turn : '');
+    g.textContent = show ? discEmoji(G.turn) : '';
+    for (var r = 0; r < 6; r++) { var cell = $('cell' + (r * 7 + c)); if (cell) cell.classList.toggle('hl', show); }
+  }
+}
+function render() {
+  if (!G) return;
+  $('pname1').textContent = playerLabel(1) + (mode === 'online' && G.aiSeat === 1 ? ' 🤖' : '');
+  $('pname2').textContent = playerLabel(2) + (mode === 'online' && G.aiSeat === 2 ? ' 🤖' : '');
+  $('pscore1').textContent = G.scores[0];
+  $('pscore2').textContent = G.scores[1];
+  $('drawCount').textContent = G.draws;
+  $('roundLabel').textContent = 'Round ' + G.round;
+  $('pcard1').classList.toggle('turn', G.phase === 'playing' && G.turn === 1);
+  $('pcard2').classList.toggle('turn', G.phase === 'playing' && G.turn === 2);
+  for (var i = 0; i < 42; i++) {
+    var cell = $('cell' + i), v = G.board[i];
+    var want = v ? 'disc p' + v + (G.winCells.indexOf(i) >= 0 ? ' win' : '') : '';
+    var cur = cell.firstChild;
+    if (!v) { if (cur) cell.innerHTML = ''; continue; }
+    if (cur && cur.dataset.v === String(v)) { cur.className = want + (cur.classList.contains('drop') ? ' drop' : ''); continue; }
+    var d = document.createElement('div');
+    d.className = want; d.dataset.v = String(v); d.textContent = discEmoji(v);
+    if (i === G.last && !G.winner) {
+      var row = Math.floor(i / 7);
+      d.style.setProperty('--drop', 'calc(' + (-(row + 1) * 112) + '% - 44px)');
+      d.classList.add('drop');
+    }
+    cell.innerHTML = ''; cell.appendChild(d);
+  }
+  var st = $('statusText');
+  if (mode === 'online' && !G.guestJoined && G.phase === 'playing' && G.round === 1 && G.board.every(function (x) { return !x; })) {
+    st.textContent = isHost ? 'Waiting for your friend…' : 'Joining the room…';
+  } else if (G.phase === 'over') {
+    if (G.winner) st.textContent = '🎉 ' + playerLabel(G.winner) + ' wins the round!';
+    else st.textContent = '🤝 It\'s a draw — board full, no four!';
+  } else if (mode === 'ai') {
+    st.textContent = G.turn === 1 ? 'Your turn — tap a column 🍿' : 'Computer is thinking… 🍬';
+  } else if (mode === 'pass') {
+    st.textContent = playerLabel(G.turn) + ' — your turn';
+  } else if (mode === 'online') {
+    if (G.aiSeat) st.textContent = G.turn === myPlayer ? 'Your turn — tap a column' : 'Computer (filling in) is thinking…';
+    else st.textContent = G.turn === myPlayer ? 'Your turn — tap a column ' + discEmoji(myPlayer) : 'Waiting for ' + (G.names[G.turn - 1] || 'your friend') + '…';
+  }
+  $('rematchBtn').classList.toggle('hidden', G.phase !== 'over');
+  $('newRoundBtn').textContent = G.phase === 'over' ? '↺ New round' : '↺ Restart round';
+  var waiting = mode === 'online' && isHost && !G.guestJoined;
+  $('waitBox').classList.toggle('hidden', !waiting);
+  if (waiting) $('waitCode').textContent = roomCode;
+  renderPreview();
+  saveSession();
+}
+function showGame() { $('homeScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden'); markInGame(true); render(); }
+function showHome() {
+  $('gameScreen').classList.add('hidden'); $('homeScreen').classList.remove('hidden'); markInGame(false);
+  refreshResumeBox();
+}
+
+/* ---------- core move flow (host/local authoritative) ---------- */
+function applyMove(col, player) {
+  if (!G || G.phase !== 'playing' || G.turn !== player) return false;
+  var m = kdApply(G.board, col, player);
+  if (!m) { if (mode !== 'online' || player === myPlayer) { sfx('bad'); toast('That column is full!'); } return false; }
+  G.board = m.board; G.last = m.row * 7 + col;
+  sfx('drop');
+  var win = kdFindWin(G.board);
+  if (win) {
+    G.winner = win.player; G.winCells = win.cells; G.phase = 'over';
+    G.scores[win.player - 1]++;
+    var iWon = mode === 'pass' || win.player === (mode === 'ai' ? 1 : myPlayer);
+    setTimeout(function () { sfx(iWon ? 'win' : 'lose'); }, 320);
+  } else if (kdIsFull(G.board)) {
+    G.winner = 0; G.phase = 'over'; G.draws++;
+  } else {
+    G.turn = player === 1 ? 2 : 1;
+  }
+  render();
+  if (mode === 'online' && isHost) broadcastState();
+  maybeAiTurn();
+  return true;
+}
+function aiSeatPlayer() {
+  if (mode === 'ai') return 2;
+  if (mode === 'online' && G && G.aiSeat) return G.aiSeat;
+  return 0;
+}
+function maybeAiTurn() {
+  clearTimeout(aiTimer);
+  if (!G || G.phase !== 'playing') return;
+  var seat = aiSeatPlayer();
+  if (!seat || G.turn !== seat) return;
+  if (mode === 'online' && !isHost && G.aiSeat !== 1) return; /* guest only drives takeover of host seat */
+  aiTimer = setTimeout(function () {
+    if (!G || G.phase !== 'playing' || G.turn !== seat) return;
+    var col = kdChooseAiMove(G.board, seat, mode === 'ai' ? difficulty : 'medium');
+    if (col >= 0) applyMove(col, seat);
+  }, 550 + Math.random() * 450);
+}
+function onColumnTap(col) {
+  if (!G || animating) return;
+  if (mode === 'online' && !G.guestJoined) { toast(isHost ? 'Waiting for your friend to join first' : 'Still joining the room…'); return; }
+  if (!myTurnNow()) {
+    if (G.phase === 'playing') toast(mode === 'pass' ? '' : 'Not your turn yet');
+    return;
+  }
+  if (kdDropRow(G.board, col) < 0) { sfx('bad'); toast('That column is full!'); return; }
+  if (mode === 'online' && !isHost) { sendGuestMove(col); return; }
+  applyMove(col, G.turn);
+}
+function doRematch() {
+  if (!G) return;
+  if (mode === 'online' && !isHost) { sendGuestAction({ type: 'rematch' }); toast('Rematch asked — waiting for host…'); return; }
+  G.round++; G.first = G.first === 1 ? 2 : 1; /* first player alternates */
+  resetRound(); render();
+  if (mode === 'online' && isHost) broadcastState();
+  maybeAiTurn();
+}
+function doRestartRound() {
+  if (!G) return;
+  if (mode === 'online' && !isHost) { sendGuestAction({ type: 'restart' }); toast('Restart asked — waiting for host…'); return; }
+  resetRound(); render();
+  if (mode === 'online' && isHost) broadcastState();
+  maybeAiTurn();
+}
+</script>
+
+<script>
+'use strict';
+/* ---------- online rooms: multi-relay MQTT, host-authoritative ----------
+   Same pattern as Crib Clash: connect to ALL relays at once, publish on
+   every connected relay, dedupe by message id / state sequence. */
+var MQTT_CDN_URLS = [
+  'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js',
+  'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js'
+];
+var MQTT_BROKERS = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker-cn.emqx.io:8084/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt'
+];
+var CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+var mqttClients = [], mqttLibPromise = null, netSeq = 0;
+var stateSeq = Date.now(), lastStateSeq = -1;
+var seenMsgIds = {}, msgCounter = 0;
+var heartbeatTimer = null, helloTimer = null, guestAcked = false;
+var lastPeerSeenAt = 0, peerAway = false, peerLeftExplicit = false;
+var pendingGuestMove = null;
+
+function makeCode() { var s = ''; for (var i = 0; i < 6; i++) s += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]; return s; }
+function makeToken() {
+  var s = '';
+  try { var buf = new Uint8Array(10); crypto.getRandomValues(buf); buf.forEach(function (b) { s += CODE_ALPHABET[b % CODE_ALPHABET.length]; }); }
+  catch (e) { for (var i = 0; i < 10; i++) s += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]; }
+  return s;
+}
+function normalizeCode(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); }
+function topicsFor(code, token) {
+  var base = 'kernalkonnect4-v1/' + code + '-' + token;
+  return { base: base, discover: 'kernalkonnect4-v1/discover/' + code, host: base + '/host-to-guest', guest: base + '/guest-to-host', hostPresence: base + '/presence/host', guestPresence: base + '/presence/guest' };
+}
+function topics() { return topicsFor(roomCode, roomToken); }
+function roomLink() {
+  if (!roomCode) return APP_URL;
+  var q = 'room=' + roomCode + (roomToken ? '&t=' + roomToken : '');
+  return APP_URL + '?' + q + '#' + q; /* query AND hash: in-app browsers strip one */
+}
+function parseInvite() {
+  var pick = function (str) { try { var p = new URLSearchParams(String(str || '').replace(/^[?#]/, '')); return { room: p.get('room') || '', t: p.get('t') || '' }; } catch (e) { return { room: '', t: '' }; } };
+  var q = pick(location.search), h = pick(location.hash);
+  return { room: normalizeCode(q.room || h.room), t: String(q.t || h.t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24) };
+}
+function mqttUnavailable() { return typeof mqtt === 'undefined' || !mqtt || typeof mqtt.connect !== 'function'; }
+function loadMqttScript(url) {
+  return new Promise(function (resolve) {
+    var done = false, s = document.createElement('script');
+    var finish = function (ok) { if (done) return; done = true; clearTimeout(timer); if (!ok && s.parentNode) s.parentNode.removeChild(s); resolve(!!ok && !mqttUnavailable()); };
+    var timer = setTimeout(function () { finish(false); }, 8000);
+    s.src = url; s.async = true; s.onload = function () { finish(true); }; s.onerror = function () { finish(false); };
+    (document.head || document.documentElement).appendChild(s);
+  });
+}
+async function loadMqttLibrary() {
+  if (!mqttUnavailable()) return true;
+  if (mqttLibPromise) return mqttLibPromise;
+  mqttLibPromise = (async function () { for (var i = 0; i < MQTT_CDN_URLS.length; i++) if (await loadMqttScript(MQTT_CDN_URLS[i])) return true; return false; })();
+  var ok = await mqttLibPromise;
+  if (!ok) mqttLibPromise = null;
+  return ok;
+}
+function connectedEntries() { return mqttClients.filter(function (e) { return e.connected; }); }
+function relayText() { return connectedEntries().length + '/' + MQTT_BROKERS.length + ' relays'; }
+function newMsgId() { return Date.now().toString(36) + '-' + (++msgCounter) + '-' + Math.floor(Math.random() * 1e9).toString(36); }
+function publish(topic, payload, opts) {
+  var entries = connectedEntries();
+  if (!entries.length || !topic) return false;
+  var body = payload === null ? '' : JSON.stringify(payload), sent = false;
+  entries.forEach(function (e) { try { e.client.publish(topic, body, Object.assign({ qos: 1 }, opts || {})); sent = true; } catch (err) {} });
+  return sent;
+}
+function payloadBase(extra) { return Object.assign({ id: newMsgId(), code: roomCode, ts: Date.now(), ver: APP_VERSION }, extra || {}); }
+function setNet(text, cls) { var n = $('netText'); n.textContent = text || ''; n.className = 'net ' + (cls || ''); }
+function refreshNet() {
+  if (mode !== 'online') { setNet(''); return; }
+  var n = connectedEntries().length;
+  if (!n) { setNet('Reconnecting to room ' + roomCode + '… no relay reachable yet', 'off'); return; }
+  if (peerAway) { setNet('Friend away — game saved, syncs when they return (' + relayText() + ')', 'off'); return; }
+  if (isHost) setNet(G && G.guestJoined ? 'Connected ✓ (' + relayText() + ')' : 'Room ready ✓ code ' + roomCode + ' — share the link (' + relayText() + ')', 'on');
+  else setNet(guestAcked ? 'Connected ✓ (' + relayText() + ')' : 'Joining room ' + roomCode + '… waiting for host (' + relayText() + ')', guestAcked ? 'on' : '');
+}
+function broadcastState() {
+  if (!isHost || mode !== 'online') return;
+  stateSeq = Math.max(Date.now(), stateSeq + 1);
+  publish(topics().host, payloadBase({ type: 'state', seq: stateSeq, state: G }), { retain: true });
+}
+function publishPresence(online) {
+  if (!roomCode || !roomToken) return;
+  publish(isHost ? topics().hostPresence : topics().guestPresence,
+    payloadBase({ type: 'presence', online: !!online, name: myName, guestId: isHost ? '' : guestId }), { retain: true });
+}
+function publishDiscovery() {
+  if (!isHost || !roomCode || !roomToken) return;
+  publish(topics().discover, payloadBase({ type: 'discover', token: roomToken, host: myName }), { retain: true });
+}
+function sendGuestAction(action) {
+  if (mode !== 'online' || isHost) return;
+  publish(topics().guest, payloadBase(Object.assign({ guestId: guestId, name: myName }, action)));
+}
+function sendGuestMove(col) {
+  pendingGuestMove = { col: col, id: newMsgId(), tries: 0 };
+  var send = function () {
+    if (!pendingGuestMove) return;
+    publish(topics().guest, payloadBase({ type: 'move', col: col, moveId: pendingGuestMove.id, guestId: guestId, name: myName }));
+    if (++pendingGuestMove.tries < 12) setTimeout(send, 1500); /* resend till host state shows it */
+  };
+  send();
+  toast('Disc dropped — syncing…');
+}
+function markPeerSeen() {
+  lastPeerSeenAt = Date.now();
+  if (peerAway || peerLeftExplicit) { peerAway = false; peerLeftExplicit = false; $('awayBox').classList.add('hidden'); }
+  refreshNet();
+}
+function showAway(explicit) {
+  if (mode !== 'online' || !G || !G.guestJoined) return;
+  peerAway = true; peerLeftExplicit = !!explicit;
+  var who = G.names[(isHost ? 2 : 1) - 1] || 'Your friend';
+  var box = $('awayBox');
+  box.innerHTML = '👋 <b>' + esc(who) + '</b> ' + (explicit ? 'left the game.' : 'seems to have dropped off.') +
+    ' The game is saved — they can rejoin with the same link/code for 7 days.' +
+    '<div class="row"><button class="btn ghost small" id="awayWaitBtn" type="button">⏳ Wait for them</button>' +
+    '<button class="btn cyan small" id="awayAiBtn" type="button">🤖 Computer fills in</button></div>';
+  box.classList.remove('hidden');
+  $('awayWaitBtn').onclick = function () { box.classList.add('hidden'); toast('Waiting — they can rejoin anytime'); };
+  $('awayAiBtn').onclick = function () {
+    G.aiSeat = isHost ? 2 : 1;
+    box.classList.add('hidden');
+    toast('Computer is filling in — your friend can still rejoin and take back their seat');
+    render();
+    if (isHost) broadcastState();
+    maybeAiTurn();
+  };
+  refreshNet();
+}
+function onNetMessage(topic, raw) {
+  var msg;
+  try { msg = JSON.parse(raw); } catch (e) { return; }
+  if (!msg || msg.code !== roomCode) return;
+  if (msg.id) { if (seenMsgIds[msg.id]) return; seenMsgIds[msg.id] = 1; }
+  var t = topics();
+  /* guest: adopt token from discovery (join-by-code path) */
+  if (!isHost && topic === t.discover && msg.type === 'discover' && msg.token && !roomToken) {
+    roomToken = msg.token; subscribeAll(); sendHello(); saveSession(); return;
+  }
+  if (isHost) {
+    if (topic === t.guestPresence) { if (msg.online) markPeerSeen(); else showAway(true); return; }
+    if (topic !== t.guest) return;
+    markPeerSeen();
+    if (msg.type === 'hello') {
+      var firstJoin = !G.guestJoined;
+      G.guestJoined = true;
+      if (msg.name) G.names[1] = String(msg.name).slice(0, 18);
+      if (G.aiSeat === 2) { G.aiSeat = 0; toast(G.names[1] + ' rejoined and took back their seat 🎉'); }
+      else if (firstJoin) toast(G.names[1] + ' joined the game 🎉');
+      render(); broadcastState(); refreshNet();
+    } else if (msg.type === 'move') {
+      if (G.guestJoined && G.turn === 2 && !G.aiSeat) applyMove(msg.col, 2);
+      else broadcastState(); /* re-sync guest */
+    } else if (msg.type === 'rematch') { if (G.phase === 'over') doRematch(); }
+    else if (msg.type === 'restart') { doRestartRound(); }
+    else if (msg.type === 'bye') { showAway(true); }
+  } else {
+    if (topic === t.hostPresence) { if (msg.online) markPeerSeen(); else showAway(true); return; }
+    if (topic !== t.host) return;
+    markPeerSeen(); guestAcked = true;
+    if (msg.type === 'state' && msg.state && msg.seq > lastStateSeq) {
+      lastStateSeq = msg.seq;
+      var keepAi = G && G.aiSeat === 1;
+      G = msg.state;
+      if (keepAi && peerAway) G.aiSeat = 1; /* local takeover survives until host truly back */
+      if (pendingGuestMove && G.board.some(function (v) { return v === 2; })) pendingGuestMove = null;
+      render(); refreshNet(); maybeAiTurn();
+    }
+  }
+}
+function subscribeAll() {
+  var t = topics();
+  var subs = isHost ? [t.guest, t.guestPresence] : [t.discover, t.host, t.hostPresence];
+  mqttClients.forEach(function (e) {
+    subs.forEach(function (topic) { try { e.client.subscribe(topic, { qos: 1 }); } catch (err) {} });
+  });
+}
+function sendHello() {
+  if (isHost || !roomToken) return;
+  sendGuestAction({ type: 'hello' });
+}
+function startHeartbeat(seq) {
+  clearInterval(heartbeatTimer);
+  heartbeatTimer = setInterval(function () {
+    if (seq !== netSeq || mode !== 'online') return;
+    publishPresence(true);
+    if (isHost) { publishDiscovery(); if (G && G.guestJoined) broadcastState(); }
+    else if (!guestAcked) sendHello();
+    if (G && G.guestJoined && lastPeerSeenAt && Date.now() - lastPeerSeenAt > 30000 && !peerAway) showAway(false);
+    refreshNet();
+  }, 5000);
+}
+async function connectOnline() {
+  var seq = ++netSeq;
+  setNet('Connecting to room ' + roomCode + '…');
+  if (!(await loadMqttLibrary())) { setNet('Could not load the connection library — check signal and tap Menu → Reconnect', 'off'); return; }
+  if (seq !== netSeq) return;
+  disconnectMqtt(true);
+  MQTT_BROKERS.forEach(function (url, idx) {
+    var client;
+    try {
+      client = mqtt.connect(url, {
+        clientId: 'kernalkonnect4-' + roomCode + '-' + idx + '-' + Math.random().toString(36).slice(2, 10),
+        clean: true, reconnectPeriod: 3000, connectTimeout: 12000, keepalive: 30
+      });
+    } catch (e) { return; }
+    var entry = { client: client, url: url, idx: idx, connected: false };
+    mqttClients.push(entry);
+    client.on('connect', function () {
+      entry.connected = true;
+      subscribeAll();
+      publishPresence(true);
+      if (isHost) { publishDiscovery(); broadcastState(); } else sendHello();
+      refreshNet();
+    });
+    client.on('message', function (topic, payload) { onNetMessage(topic, payload.toString()); });
+    client.on('close', function () { entry.connected = false; refreshNet(); });
+    client.on('offline', function () { entry.connected = false; refreshNet(); });
+    client.on('error', function () { entry.connected = false; refreshNet(); });
+  });
+  startHeartbeat(seq);
+  refreshNet();
+}
+function disconnectMqtt(keepSeq) {
+  if (!keepSeq) netSeq++;
+  clearInterval(heartbeatTimer);
+  mqttClients.forEach(function (e) { try { e.client.end(true); } catch (err) {} });
+  mqttClients = [];
+}
+function leaveOnline(explicit) {
+  if (mode === 'online' && roomCode && roomToken) {
+    if (explicit) {
+      if (isHost) publish(topics().hostPresence, payloadBase({ type: 'presence', online: false, name: myName }), { retain: true });
+      else { sendGuestAction({ type: 'bye' }); publish(topics().guestPresence, payloadBase({ type: 'presence', online: false, name: myName, guestId: guestId }), { retain: true }); }
+    }
+  }
+  disconnectMqtt();
+}
+window.addEventListener('online', function () { if (mode === 'online') connectOnline(); });
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden && mode === 'online') { publishPresence(true); if (!connectedEntries().length) connectOnline(); refreshNet(); }
+});
+window.addEventListener('pagehide', function () { saveSession(); });
+</script>
+
+<script>
+'use strict';
+/* ---------- sheets: menu / how / support / install ---------- */
+function showSheet(html) { $('sheet').innerHTML = html; $('sheetWrap').classList.remove('hidden'); }
+function hideSheet() { $('sheetWrap').classList.add('hidden'); }
+$('sheetWrap').addEventListener('click', function (e) { if (e.target === $('sheetWrap')) hideSheet(); });
+function toggleBtn(id, label, on) {
+  return '<button class="btn ghost small" id="' + id + '" type="button" aria-pressed="' + on + '">' + (on ? '✓ ' : '✕ ') + label + ': <b>' + (on ? 'ON' : 'OFF') + '</b></button>';
+}
+function openMenu() {
+  var inGame = mode && !$('gameScreen').classList.contains('hidden');
+  showSheet('<h3>☰ Menu &amp; settings</h3>' +
+    toggleBtn('mSound', '🔊 Sound', settings.sound) +
+    toggleBtn('mVibrate', '📳 Vibration', settings.vibrate) +
+    '<button class="btn ghost small" id="mHow" type="button">📖 How to play</button>' +
+    '<button class="btn ghost small" id="mInstall" type="button">📲 Install app</button>' +
+    '<button class="btn ghost small" id="mShare" type="button">↗ Share game</button>' +
+    (mode === 'online' ? '<button class="btn ghost small" id="mReconnect" type="button">🔄 Reconnect to room ' + esc(roomCode) + '</button>' : '') +
+    '<button class="btn ghost small" id="mSupport" type="button">💬 Support &amp; Feedback</button>' +
+    (inGame ? '<button class="btn ghost small" id="mLeave" type="button">← Leave game</button>' : '') +
+    '<button class="btn cyan small" id="mClose" type="button">Close</button>' +
+    '<p style="text-align:center">Kernal Konnect 4 ' + APP_VERSION + ' · a PopMash game</p>');
+  $('mSound').onclick = function () { settings.sound = !settings.sound; saveSettings(); if (settings.sound) sfx('drop'); openMenu(); };
+  $('mVibrate').onclick = function () { settings.vibrate = !settings.vibrate; saveSettings(); buzz(30); openMenu(); };
+  $('mHow').onclick = openHow;
+  $('mInstall').onclick = openInstall;
+  $('mShare').onclick = function () { hideSheet(); shareGame(APP_URL, 'Play Kernal Konnect 4 with me 🍿'); };
+  $('mSupport').onclick = openSupport;
+  $('mClose').onclick = hideSheet;
+  var rc = $('mReconnect'); if (rc) rc.onclick = function () { hideSheet(); connectOnline(); toast('Reconnecting…'); };
+  var lv = $('mLeave'); if (lv) lv.onclick = function () { hideSheet(); leaveGame(); };
+}
+function openHow() {
+  showSheet('<h3>📖 How to play</h3>' +
+    '<p>🍿 <b>Popcorn</b> and 🍬 <b>Candy</b> take turns dropping a disc into a column. It falls to the lowest empty spot.</p>' +
+    '<p>First to line up <b>four in a row</b> — across, up &amp; down, or diagonal — wins the round. A full board with no four is a draw.</p>' +
+    '<p><b>🤖 Vs Computer:</b> Easy makes casual mistakes, Medium blocks and takes its wins, Hard thinks deep — good luck.</p>' +
+    '<p><b>👥 Pass &amp; Play:</b> two players share one phone.</p>' +
+    '<p><b>🌐 Play a Friend:</b> create a room, send the link or code. Your friend picks their own name and joins — no sign-up. Refresh mid-game and you stay in; rooms stay open 7 days.</p>' +
+    '<p>Scores tally across rounds, and the first player swaps every round. Sound &amp; vibration toggles live in the ☰ Menu.</p>' +
+    '<button class="btn cyan small" id="hClose" type="button">Got it</button>');
+  $('hClose').onclick = hideSheet;
+}
+function openSupport() {
+  var subject = 'Kernal Konnect 4 support (' + APP_VERSION + ')';
+  var body = 'Hi! I need help with Kernal Konnect 4.\n\nWhat happened:\n\n\n— App: Kernal Konnect 4 ' + APP_VERSION + '\n— Device: ' + navigator.userAgent + '\n— Page: ' + location.href;
+  showSheet('<h3>💬 Support &amp; Feedback</h3>' +
+    '<p>Tell us what happened (or what you\'d love added). Your app version and device are filled in to help us fix it fast.</p>' +
+    '<textarea id="sfText" aria-label="Your message"></textarea>' +
+    '<button class="btn cyan small" id="sfMail" type="button">✉️ Email support</button>' +
+    '<button class="btn ghost small" id="sfCopy" type="button">📋 Copy message instead</button>' +
+    '<div class="note" id="sfStatus"></div>' +
+    '<button class="btn ghost small" id="sfClose" type="button">Close</button>');
+  function fullBody() { var t = $('sfText').value.trim(); return body.replace('What happened:\n', 'What happened:\n' + (t || '(describe it here)') + '\n'); }
+  $('sfMail').onclick = function () {
+    location.href = 'mailto:gregorykarras7@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(fullBody());
+  };
+  $('sfCopy').onclick = function () {
+    var text = subject + '\n\n' + fullBody(), st = $('sfStatus');
+    var done = function () { st.textContent = 'Copied ✓ Paste it into an email to gregorykarras7@gmail.com'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { st.textContent = 'Copy failed — select and copy manually.'; });
+    else st.textContent = 'Copy failed — select and copy manually.';
+  };
+  $('sfClose').onclick = hideSheet;
+}
+var deferredInstall = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; });
+function openInstall() {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(function () { deferredInstall = null; });
+    return;
+  }
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  showSheet('<h3>📲 Install Kernal Konnect 4</h3>' +
+    (ios
+      ? '<p>On iPhone/iPad: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. Kernal Konnect 4 gets its own icon and opens full-screen.</p>'
+      : '<p>Tap your browser\'s <b>⋮ menu</b>, then <b>Install app</b> or <b>Add to Home screen</b>. Kernal Konnect 4 gets its own icon and opens full-screen.</p>') +
+    '<p>Already installed? You\'re all set — this button just shows the steps.</p>' +
+    '<button class="btn cyan small" id="iClose" type="button">Got it</button>');
+  $('iClose').onclick = hideSheet;
+}
+async function shareGame(url, text) {
+  var payload = { title: 'Kernal Konnect 4', text: text, url: url };
+  try {
+    if (navigator.share) { await navigator.share(payload); return; }
+    throw new Error('no share');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied: ' + url); }
+    catch (e2) { toast('Copy this link: ' + url); }
+  }
+}
+
+/* ---------- starting games ---------- */
+function requireName() {
+  var name = $('myName').value.trim().slice(0, 18);
+  if (!name) { $('homeErr').textContent = 'Pick your name first 🙂'; $('myName').focus(); return null; }
+  $('homeErr').textContent = '';
+  myName = name;
+  try { localStorage.setItem('kernalkonnect4_name_v1', myName); } catch (e) {}
+  return name;
+}
+function startLocal(m) {
+  var name = requireName(); if (!name) return;
+  leaveOnline(false); clearSession();
+  mode = m; isHost = false; myPlayer = 1; roomCode = ''; roomToken = '';
+  G = freshState(m === 'ai' ? [name, 'Computer (' + difficulty[0].toUpperCase() + difficulty.slice(1) + ')'] : [name, 'Player 2']);
+  setNet('');
+  showGame(); maybeAiTurn();
+}
+function startHost() {
+  var name = requireName(); if (!name) return;
+  leaveOnline(false); clearSession();
+  mode = 'online'; isHost = true; myPlayer = 1;
+  roomCode = makeCode(); roomToken = makeToken(); guestId = '';
+  guestAcked = false; lastPeerSeenAt = 0; peerAway = false; lastStateSeq = -1;
+  G = freshState([name, 'Friend']);
+  showGame(); connectOnline();
+  try { history.replaceState(null, '', roomLink()); } catch (e) {}
+}
+function startGuest(code, token) {
+  var name = requireName(); if (!name) return false;
+  code = normalizeCode(code);
+  if (code.length !== 6) { $('homeErr').textContent = 'Room codes are 6 characters — check and try again.'; return false; }
+  leaveOnline(false);
+  mode = 'online'; isHost = false; myPlayer = 2;
+  roomCode = code; roomToken = token || '';
+  guestId = guestId || makeToken();
+  guestAcked = false; lastPeerSeenAt = 0; peerAway = false; lastStateSeq = -1;
+  var saved = loadSession();
+  if (saved && saved.mode === 'online' && saved.roomCode === code && saved.G) { G = saved.G; myName = saved.myName || name; }
+  else G = freshState(['Friend', name]);
+  G.names[1] = name;
+  showGame(); connectOnline();
+  try { history.replaceState(null, '', roomLink()); } catch (e) {}
+  return true;
+}
+function leaveGame() {
+  leaveOnline(true);
+  clearTimeout(aiTimer);
+  mode = null; G = null; roomCode = ''; roomToken = '';
+  clearSession();
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  setNet('');
+  showHome();
+}
+function restoreSession(s) {
+  mode = s.mode; difficulty = s.difficulty || difficulty; myName = s.myName || myName;
+  isHost = !!s.isHost; myPlayer = s.myPlayer || 1;
+  roomCode = s.roomCode || ''; roomToken = s.roomToken || ''; guestId = s.guestId || '';
+  G = s.G;
+  guestAcked = false; lastPeerSeenAt = 0; peerAway = false; lastStateSeq = -1;
+  showGame();
+  if (mode === 'online') connectOnline();
+  maybeAiTurn();
+}
+function refreshResumeBox() {
+  var box = $('resumeBox'), s = loadSession();
+  if (!s || !s.G) { box.classList.add('hidden'); return; }
+  var what = s.mode === 'online' ? 'online room ' + esc(s.roomCode) : s.mode === 'ai' ? 'game vs Computer' : 'Pass &amp; Play game';
+  box.innerHTML = '💾 You have a saved ' + what + ' (round ' + s.G.round + ', score ' + s.G.scores[0] + '–' + s.G.scores[1] + ').' +
+    '<div class="row"><button class="btn cyan small" id="resumeBtn" type="button">↩ Resume game</button>' +
+    '<button class="btn ghost small" id="discardBtn" type="button">Discard</button></div>';
+  box.classList.remove('hidden');
+  $('resumeBtn').onclick = function () { restoreSession(s); };
+  $('discardBtn').onclick = function () { clearSession(); box.classList.add('hidden'); };
+}
+
+/* ---------- wire up ---------- */
+function setDifficulty(d) {
+  difficulty = d;
+  try { localStorage.setItem('kernalkonnect4_diff_v1', d); } catch (e) {}
+  document.querySelectorAll('#diffSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.diff === d); });
+  $('diffNote').textContent = d === 'easy' ? 'Easy makes casual mistakes — relaxed pops' : d === 'hard' ? 'Hard thinks deep and punishes traps 🔥' : 'Medium blocks your threats and takes its wins';
+}
+document.querySelectorAll('#diffSeg button').forEach(function (b) { b.onclick = function () { setDifficulty(b.dataset.diff); }; });
+$('playAiBtn').onclick = function () { startLocal('ai'); };
+$('playPassBtn').onclick = function () { startLocal('pass'); };
+$('createRoomBtn').onclick = startHost;
+$('joinRoomBtn').onclick = function () { startGuest($('joinCode').value, ''); };
+$('joinCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('joinRoomBtn').click(); });
+$('installBtn').onclick = openInstall;
+$('shareBtn').onclick = function () { shareGame(APP_URL, 'Play Kernal Konnect 4 with me 🍿'); };
+$('howBtn').onclick = openHow;
+$('menuBtnHome').onclick = openMenu;
+$('menuBtn').onclick = openMenu;
+$('leaveBtn').onclick = leaveGame;
+$('rematchBtn').onclick = doRematch;
+$('newRoundBtn').onclick = doRestartRound;
+$('copyInviteBtn').onclick = async function () {
+  var text = 'Play Kernal Konnect 4 with me 🍿 ' + roomLink() + ' (room code ' + roomCode + ')';
+  try { await navigator.clipboard.writeText(text); toast('Invite copied — send it to your friend'); }
+  catch (e) { toast('Copy this invite: ' + roomLink()); }
+};
+$('shareInviteBtn').onclick = function () { shareGame(roomLink(), 'Play Kernal Konnect 4 with me 🍿 Room code ' + roomCode); };
+document.addEventListener('keydown', function (e) {
+  if ($('gameScreen').classList.contains('hidden')) return;
+  var n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 7) onColumnTap(n - 1);
+});
+
+/* ---------- init: home first, unless this tab refreshed mid-game ---------- */
+(function init() {
+  $('footVer').textContent = APP_VERSION;
+  $('footVer2').textContent = APP_VERSION;
+  if (myName) $('myName').value = myName;
+  setDifficulty(['easy', 'medium', 'hard'].indexOf(difficulty) >= 0 ? difficulty : 'medium');
+  buildBoard();
+  var invite = parseInvite();
+  var saved = loadSession();
+  if (wasInGame() && saved && (!invite.room || saved.roomCode === invite.room)) {
+    restoreSession(saved); /* refresh mid-game: stay in the game, newest version */
+    return;
+  }
+  showHome();
+  if (invite.room) {
+    /* Invite link: home first, opponent picks their own name, then joins. */
+    $('friendDetails').open = true;
+    $('joinCode').value = invite.room;
+    var banner = $('inviteBanner');
+    banner.innerHTML = '🎉 You\'re invited to a Kernal Konnect 4 game! Room <b>' + esc(invite.room) + '</b> — pick your name above, then tap Join.' +
+      '<button class="btn violet small" id="inviteJoinBtn" type="button">🌐 Join room ' + esc(invite.room) + '</button>';
+    banner.classList.remove('hidden');
+    $('inviteJoinBtn').onclick = function () { startGuest(invite.room, invite.t); };
+    if (!myName) $('myName').focus();
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(function (reg) { reg.update(); }).catch(function () {});
+  }
+})();
+</script>
+<!-- Source tagging: ?src=facebook|reddit|... first-touch + GoatCounter /src/ hit -->
+<script>
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    var raw=(q.get('src')||q.get('utm_source')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,32);
+    if(!raw) return;
+    var key='kernalkonnect4_src_first_touch';
+    try{ if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify({src:raw,ts:Date.now()})); }catch(e){}
+    var path='/src/kernalkonnect4/'+raw, tries=0;
+    (function send(){
+      if(window.goatcounter&&typeof window.goatcounter.count==='function'){
+        window.goatcounter.count({path:path,title:'Source tag'});
+      }else if(tries++<100){ setTimeout(send,100); }
+    })();
+    try{ q.delete('src'); q.delete('utm_source');
+      var qs=q.toString();
+      history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<script data-goatcounter="https://cribclash.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
