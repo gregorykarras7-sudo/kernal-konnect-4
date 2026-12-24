@@ -165,7 +165,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="howBtn" type="button">📖 How to play</button>
       <button class="btn ghost small" id="menuBtnHome" type="button">☰ Menu &amp; settings</button>
     </div>
-    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.0.5</span></footer>
+    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.0.6</span></footer>
   </section>
 
   <!-- GAME -->
@@ -208,7 +208,7 @@ footer a{color:var(--cyan);text-decoration:none}
       </div>
       <p class="note" style="text-align:center">Tap a column to drop · keys 1–7 work too · settings live in the ☰ Menu</p>
     </div>
-    <footer>Kernal Konnect 4 · <span id="footVer2">v1.0.5</span></footer>
+    <footer>Kernal Konnect 4 · <span id="footVer2">v1.0.6</span></footer>
   </section>
 </div>
 
@@ -375,7 +375,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 <script>
 'use strict';
-var APP_VERSION = 'v1.0.5';
+var APP_VERSION = 'v1.0.6';
 var APP_URL = 'https://kernalkonnect4.pages.dev/';
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1236,5 +1236,5 @@ paint();
 })();
 </script>
 
-</body>
+<a id="popmash-home-escape" href="https://popmash.pages.dev/?src=kernalkonnect4-home" aria-label="Escape to PopMash home screen" title="PopMash home" style="position:fixed;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#ffd95e,#ffb703);color:#231400;font:800 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85)">🍿🏠 PopMash Home</a></body>
 </html>
