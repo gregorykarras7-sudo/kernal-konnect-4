@@ -18,6 +18,9 @@ Free browser game — no download, no sign-up. A PopMash game.
   opponent-away notice offers Wait or Computer-fills-in (friend can rejoin and
   reclaim their seat).
 
+- **🚪 Exit to Main Menu** — in-flow button under the board (and in the ☰ Menu)
+  returns to the home/main menu; the saved game stays resumable from home.
+
 ## Rules
 Drop a disc into a column; it falls to the lowest empty spot. First to four
 in a row — horizontal, vertical, or diagonal — wins the round. Full board
@@ -26,7 +29,7 @@ every round; rematch button after each round.
 
 ## Files
 - `index.html` — the whole game (single file, engine + UI + online rooms)
-- `manifest.json`, `sw.js` (cache `kernalkonnect4-v1.0.7`, network-first
+- `manifest.json`, `sw.js` (cache `kernalkonnect4-v1.0.8`, network-first
   navigation so refresh loads the newest version)
 - `icon.svg` / `og-card.svg` — SVG wrappers embedding the PNG art as data
   URIs, so a text-only GitHub snapshot push carries the artwork
@@ -44,7 +47,7 @@ every round; rematch button after each round.
   vs Hard, AI-vs-AI complete games, Hard latency)
 
 ## Version
-v1.0.7 — footer stamp in `index.html` (`APP_VERSION`), `sw.js` cache name
+v1.0.8 — footer stamp in `index.html` (`APP_VERSION`), `sw.js` cache name
 must match on every update; bump the patch each release.
 
 ## Hosting (target)

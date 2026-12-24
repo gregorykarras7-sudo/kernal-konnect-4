@@ -166,7 +166,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="howBtn" type="button">📖 How to play</button>
       <button class="btn ghost small" id="menuBtnHome" type="button">☰ Menu &amp; settings</button>
     </div>
-    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.0.7</span></footer>
+    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.0.8</span></footer>
   </section>
 
   <!-- GAME -->
@@ -205,11 +205,11 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn hidden" id="rematchBtn" type="button">🔁 Rematch<small>First player swaps every round</small></button>
       <div class="row">
         <button class="btn ghost small" id="newRoundBtn" type="button">↺ Restart round</button>
-        <button class="btn ghost small" id="leaveBtn" type="button">← Leave game</button>
       </div>
+      <button class="btn ghost small" id="exitMainMenuBtn" type="button">🚪 Exit to Main Menu</button>
       <p class="note" style="text-align:center">Tap a column to drop · keys 1–7 work too · settings live in the ☰ Menu</p>
     </div>
-    <footer>Kernal Konnect 4 · <span id="footVer2">v1.0.7</span></footer>
+    <footer>Kernal Konnect 4 · <span id="footVer2">v1.0.8</span></footer>
   </section>
 </div>
 
@@ -376,7 +376,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 <script>
 'use strict';
-var APP_VERSION = 'v1.0.7';
+var APP_VERSION = 'v1.0.8';
 var APP_URL = 'https://kernalkonnect4.pages.dev/';
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -882,7 +882,7 @@ function openMenu() {
     '<button class="btn ghost small" id="mShare" type="button">↗ Share game</button>' +
     (mode === 'online' ? '<button class="btn ghost small" id="mReconnect" type="button">🔄 Reconnect to room ' + esc(roomCode) + '</button>' : '') +
     '<button class="btn ghost small" id="mSupport" type="button">💬 Support &amp; Feedback</button>' +
-    (inGame ? '<button class="btn ghost small" id="mLeave" type="button">← Leave game</button>' : '') +
+    (inGame ? '<button class="btn ghost small" id="mLeave" type="button">🚪 Exit to Main Menu</button>' : '') +
     '<button class="btn cyan small" id="mClose" type="button">Close</button>' +
     '<p style="text-align:center">Kernal Konnect 4 ' + APP_VERSION + ' · a PopMash game</p>');
   $('mSound').onclick = function () { settings.sound = !settings.sound; saveSettings(); if (settings.sound) sfx('drop'); openMenu(); };
@@ -893,7 +893,7 @@ function openMenu() {
   $('mSupport').onclick = openSupport;
   $('mClose').onclick = hideSheet;
   var rc = $('mReconnect'); if (rc) rc.onclick = function () { hideSheet(); connectOnline(); toast('Reconnecting…'); };
-  var lv = $('mLeave'); if (lv) lv.onclick = function () { hideSheet(); leaveGame(); };
+  var lv = $('mLeave'); if (lv) lv.onclick = function () { hideSheet(); exitToMainMenu(); };
 }
 function openHow() {
   showSheet('<h3>📖 How to play</h3>' +
@@ -1001,6 +1001,16 @@ function startGuest(code, token) {
   try { history.replaceState(null, '', roomLink()); } catch (e) {}
   return true;
 }
+function exitToMainMenu() {
+  saveSession(); /* keep the saved game so home offers Resume */
+  leaveOnline(true);
+  clearTimeout(aiTimer);
+  mode = null; G = null; roomCode = ''; roomToken = '';
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  setNet('');
+  showHome();
+  window.scrollTo(0, 0);
+}
 function leaveGame() {
   leaveOnline(true);
   clearTimeout(aiTimer);
@@ -1050,7 +1060,7 @@ $('shareBtn').onclick = function () { shareGame(APP_URL, 'Play Kernal Konnect 4 
 $('howBtn').onclick = openHow;
 $('menuBtnHome').onclick = openMenu;
 $('menuBtn').onclick = openMenu;
-$('leaveBtn').onclick = leaveGame;
+$('exitMainMenuBtn').onclick = exitToMainMenu;
 $('rematchBtn').onclick = doRematch;
 $('newRoundBtn').onclick = doRestartRound;
 $('copyInviteBtn').onclick = async function () {
