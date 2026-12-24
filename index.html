@@ -166,7 +166,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="howBtn" type="button">📖 How to play</button>
       <button class="btn ghost small" id="menuBtnHome" type="button">☰ Menu &amp; settings</button>
     </div>
-    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.1.0</span></footer>
+    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.1.1</span></footer>
   </section>
 
   <!-- GAME -->
@@ -209,7 +209,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="exitMainMenuBtn" type="button">🚪 Exit to Main Menu</button>
       <p class="note" style="text-align:center">Tap a column to drop · keys 1–7 work too · settings live in the ☰ Menu</p>
     </div>
-    <footer>Kernal Konnect 4 · <span id="footVer2">v1.1.0</span></footer>
+    <footer>Kernal Konnect 4 · <span id="footVer2">v1.1.1</span></footer>
   </section>
 </div>
 
@@ -376,7 +376,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 <script>
 'use strict';
-var APP_VERSION = 'v1.1.0';
+var APP_VERSION = 'v1.1.1';
 var APP_URL = 'https://kernalkonnect4.pages.dev/';
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -421,10 +421,11 @@ var roomCode = '', roomToken = '', guestId = '';
 var hoverCol = -1, aiTimer = null, animating = false;
 
 function freshState(names) {
-  return { board: kdEmptyBoard(), turn: 1, names: names, scores: [0, 0], draws: 0, round: 1, first: 1, winner: 0, winCells: [], last: -1, phase: 'playing', guestJoined: false, aiSeat: 0 };
+  return { board: kdEmptyBoard(), turn: 1, names: names, scores: [0, 0], draws: 0, round: 1, first: 1, winner: 0, winCells: [], last: -1, phase: 'playing', guestJoined: false, aiSeat: 0, lbId: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) };
 }
 function resetRound() {
   G.board = kdEmptyBoard(); G.winner = 0; G.winCells = []; G.last = -1;
+  G.lbId = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   G.turn = G.first; G.phase = 'playing';
 }
 function discEmoji(p) { return p === 1 ? '🍿' : '🍬'; }
@@ -540,6 +541,18 @@ function showHome() {
   refreshResumeBox();
 }
 
+/* PopMash Community Leaderboard: one record per finished round vs Computer
+   or online friend (never Pass & Play — both seats are the same device).
+   Username-only opt-in board; lbId travels in shared/saved state so host,
+   guest, resume and re-render cannot double-count a round. */
+function lbRecordRound() {
+  if (!G || G.phase !== 'over' || !mode || mode === 'pass') return;
+  var me = mode === 'ai' ? 1 : myPlayer;
+  var pts = mode === 'online' ? 150 : (difficulty === 'hard' ? 150 : difficulty === 'easy' ? 50 : 100);
+  var eventId = 'konnect4:' + (G.lbId || (roomCode + ':round' + G.round));
+  if (window.PopMashLeaderboard) PopMashLeaderboard.record(G.winner === me, pts, eventId);
+}
+
 /* ---------- core move flow (host/local authoritative) ---------- */
 function applyMove(col, player) {
   if (!G || G.phase !== 'playing' || G.turn !== player) return false;
@@ -558,6 +571,7 @@ function applyMove(col, player) {
   } else {
     G.turn = player === 1 ? 2 : 1;
   }
+  if (G.phase === 'over') lbRecordRound();
   render();
   if (mode === 'online' && isHost) broadcastState();
   maybeAiTurn();
@@ -780,9 +794,12 @@ function onNetMessage(topic, raw) {
     if (msg.type === 'state' && msg.state && msg.seq > lastStateSeq) {
       lastStateSeq = msg.seq;
       var keepAi = G && G.aiSeat === 1;
+      var lbPrevPhase = G ? G.phase : null;
+      var lbPrevDiscs = G && G.board ? G.board.filter(function (v) { return v; }).length : 0;
       G = msg.state;
       if (keepAi && peerAway) G.aiSeat = 1; /* local takeover survives until host truly back */
       if (pendingGuestMove && G.board.some(function (v) { return v === 2; })) pendingGuestMove = null;
+      if (lbPrevPhase === 'playing' && lbPrevDiscs > 0 && G.phase === 'over') lbRecordRound();
       render(); refreshNet(); maybeAiTurn();
     }
   }
@@ -1026,6 +1043,7 @@ function restoreSession(s) {
   isHost = !!s.isHost; myPlayer = s.myPlayer || 1;
   roomCode = s.roomCode || ''; roomToken = s.roomToken || ''; guestId = s.guestId || '';
   G = s.G;
+  if (G && !G.lbId && G.phase !== 'over') G.lbId = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   guestAcked = false; lastPeerSeenAt = 0; peerAway = false; lastStateSeq = -1;
   showGame();
   if (mode === 'online') connectOnline();
@@ -1317,6 +1335,92 @@ paint();
   }
   check();
   setInterval(check, 2000);
+})();
+</script>
+<!-- PopMash Community Leaderboard (username only, opt-in) -->
+<script>
+/* PopMash Community Leaderboard v1 — opt-in, no account.
+   Backend: per-player retained MQTT entries (each device owns one topic),
+   aggregated on read. Swap publish/read for a Cloudflare Worker later
+   without changing record()/panel. Scores are player-reported (fun board). */
+(function(){
+"use strict";
+var GAME="konnect4", TITLE="Kernal Konnect 4";
+var BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt"];
+var TOPIC="popmash/lb/v1/"+GAME+"/";
+var KEY="popmash_lb_"+GAME, NAMEKEY="popmash_lb_name";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+var S=load();
+if(!S.deviceId){S.deviceId="d"+Math.random().toString(16).slice(2,14);S.wins=0;S.points=0;S.games=0;S.optIn=false;save(S)}
+if(!S.name){try{S.name=localStorage.getItem(NAMEKEY)||""}catch(e){}}
+var BAD=["fuck","shit","bitch","nigger","faggot","cunt","admin","popmash"];
+function cleanName(n){n=String(n||"").replace(/[<>&"']/g,"").replace(/\s+/g," ").trim().slice(0,16);
+ var low=n.toLowerCase();for(var i=0;i<BAD.length;i++)if(low.indexOf(BAD[i])>=0)return"";return n}
+function validEntry(e){return e&&typeof e==="object"&&cleanName(e.name).length>=2&&
+ isFinite(e.wins)&&e.wins>=0&&e.wins<=100000&&isFinite(e.points)&&e.points>=0&&e.points<=1000000&&
+ e.points<=e.wins*1000+10000&&isFinite(e.updated)&&e.updated<Date.now()+864e5&&e.updated>Date.now()-180*864e5}
+function mqttLib(cb){if(window.mqtt)return cb();
+ var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js";
+ s.onload=cb;s.onerror=function(){cb(new Error("load"))};document.head.appendChild(s)}
+function publish(clear){if(!S.optIn&&!clear)return;var name=cleanName(S.name);if(!clear&&name.length<2)return;
+ mqttLib(function(err){if(err)return;BROKERS.forEach(function(url){
+  try{var c=mqtt.connect(url,{connectTimeout:6000,reconnectPeriod:0});
+   c.on("connect",function(){c.publish(TOPIC+S.deviceId,clear?"":JSON.stringify(
+    {name:name,wins:S.wins|0,points:S.points|0,games:S.games|0,updated:Date.now()}),
+    {retain:true,qos:1},function(){c.end(true)})});
+   c.on("error",function(){try{c.end(true)}catch(e){}})}catch(e){}})})}
+var lastEvent="",lastAt=0;
+function record(win,points,eventId){var now=Date.now();
+ var id=eventId||(GAME+":"+(win?"w":"l")+":"+Math.floor(now/10000));
+ if(id===lastEvent||id===S.lastEvent)return; if(!eventId&&now-lastAt<8000)return;
+ lastEvent=id;lastAt=now;S.lastEvent=id;S.games=(S.games|0)+1;
+ if(win){S.wins=(S.wins|0)+1;S.points=(S.points|0)+Math.max(1,Math.min(1000,points|0||100))}
+ save(S);publish(false);renderMine()}
+function readBoard(cb){var found={},done=0;
+ mqttLib(function(err){if(err)return cb([]);
+  BROKERS.forEach(function(url){var finished=false;
+   function fin(){if(finished)return;finished=true;if(++done===BROKERS.length){
+     var arr=Object.keys(found).map(function(k){return found[k]});
+     arr.sort(function(a,b){return b.wins-a.wins||b.points-a.points});cb(arr.slice(0,20))}}
+   try{var c=mqtt.connect(url,{connectTimeout:6000,reconnectPeriod:0});
+    c.on("connect",function(){c.subscribe(TOPIC+"+",function(){setTimeout(function(){try{c.end(true)}catch(e){}fin()},2600)})});
+    c.on("message",function(t,p){try{var e=JSON.parse(p.toString());var id=t.slice(TOPIC.length);
+      if(validEntry(e)&&(!found[id]||e.updated>found[id].updated)){e.deviceId=id;e.name=cleanName(e.name);found[id]=e}}catch(x){}});
+    c.on("error",fin);setTimeout(fin,7000)}catch(e){fin()}})})}
+/* UI */
+var wrap=document.createElement("div");
+wrap.style.cssText="text-align:center;margin:14px auto;max-width:560px;padding:0 10px;font-family:inherit";
+wrap.innerHTML='<button id="pmlb-open" type="button" style="background:linear-gradient(180deg,#ffd94d,#f5a623);color:#241a00;border:0;border-radius:999px;padding:12px 22px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)">🏆 Community Leaderboard</button>'+
+'<div id="pmlb-panel" style="display:none;margin-top:12px;background:#171238;color:#fff;border:2px solid #ffd94d;border-radius:16px;padding:16px;text-align:left">'+
+'<h3 style="margin:0 0 4px">🏆 '+TITLE+' Leaderboard</h3>'+
+'<p style="margin:0 0 10px;opacity:.85;font-size:14px">Fun community board — scores are player-reported, username only, no email or account.</p>'+
+'<div id="pmlb-mine" style="margin-bottom:10px;font-weight:700"></div>'+
+'<label style="display:block;font-size:14px;margin-bottom:6px">Username (only shown if you opt in — no email, no account)<br>'+
+'<input id="pmlb-name" maxlength="16" placeholder="e.g. PopcornPro" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #888;font-size:16px;margin-top:4px"></label>'+
+'<label style="display:flex;gap:8px;align-items:center;font-size:15px;margin:8px 0"><input id="pmlb-opt" type="checkbox" style="width:20px;height:20px"> Show me on the community board</label>'+
+'<div id="pmlb-list" style="margin-top:10px">Tap Refresh to load the board.</div>'+
+'<div style="display:flex;gap:8px;margin-top:12px"><button id="pmlb-refresh" type="button" style="flex:1;padding:11px;border-radius:999px;border:0;font-weight:800;cursor:pointer">↻ Refresh board</button>'+
+'<button id="pmlb-close" type="button" style="flex:1;padding:11px;border-radius:999px;border:0;font-weight:800;cursor:pointer">Close</button></div></div>';
+function mount(){document.body.appendChild(wrap);
+ var panel=wrap.querySelector("#pmlb-panel"),nameIn=wrap.querySelector("#pmlb-name"),opt=wrap.querySelector("#pmlb-opt");
+ nameIn.value=S.name||"";opt.checked=!!S.optIn;renderMine();
+ wrap.querySelector("#pmlb-open").onclick=function(){panel.style.display=panel.style.display==="none"?"block":"none";
+   if(panel.style.display==="block")refresh()};
+ wrap.querySelector("#pmlb-close").onclick=function(){panel.style.display="none"};
+ wrap.querySelector("#pmlb-refresh").onclick=refresh;
+ nameIn.onchange=function(){S.name=cleanName(nameIn.value);nameIn.value=S.name;
+   try{localStorage.setItem(NAMEKEY,S.name)}catch(e){}save(S);publish(false)};
+ opt.onchange=function(){S.optIn=opt.checked;save(S);publish(!opt.checked);if(opt.checked)refresh()}}
+function renderMine(){var el=wrap.querySelector("#pmlb-mine");if(!el)return;
+ el.textContent="You: "+(S.wins|0)+" wins · "+(S.points|0)+" pts · "+(S.games|0)+" games"+(S.optIn?" · on the board ✅":" · not on the board")}
+function refresh(){var list=wrap.querySelector("#pmlb-list");list.textContent="Loading community board…";
+ readBoard(function(rows){if(!rows.length){list.innerHTML="No community scores yet — be the first! Opt in above, win a game, then Refresh.";return}
+  list.innerHTML=rows.map(function(r,i){var me=r.deviceId===S.deviceId;
+   return '<div style="display:flex;justify-content:space-between;padding:7px 9px;border-radius:9px;'+(me?"background:#3a2d7a;font-weight:800":"")+'">'+
+   "<span>"+(i+1)+". "+r.name.replace(/</g,"&lt;")+(me?" (you)":"")+"</span><span>"+r.wins+" wins · "+r.points+" pts</span></div>"}).join("")})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refresh};
 })();
 </script>
 </body>
