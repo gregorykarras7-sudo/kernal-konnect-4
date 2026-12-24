@@ -7,20 +7,20 @@
 <meta name="description" content="Free four-in-a-row drop-disc game: popcorn vs candy. Play the computer, pass &amp; play, or invite a friend with a link. No download, no sign-up.">
 <meta name="theme-color" content="#0a0c28">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="manifest" href="manifest.json">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kernal Konnect 4 — Four in a Row, PopMash Style">
 <meta property="og:description" content="Drop popcorn, line up four, pop your friend's plans. Vs computer, pass &amp; play, or Play a Friend with a link. Free, no download.">
 <meta property="og:url" content="https://kernalkonnect4.pages.dev/">
-<meta property="og:image" content="https://kernalkonnect4.pages.dev/og-card.png">
+<meta property="og:image" content="https://kernalkonnect4.pages.dev/og-card.svg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Kernal Konnect 4 — popcorn and candy discs on a glowing four-in-a-row board">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kernal Konnect 4 — Four in a Row, PopMash Style">
 <meta name="twitter:description" content="Drop popcorn, line up four. Vs computer, pass &amp; play, or Play a Friend with a link. Free, no download.">
-<meta name="twitter:image" content="https://kernalkonnect4.pages.dev/og-card.png">
+<meta name="twitter:image" content="https://kernalkonnect4.pages.dev/og-card.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -165,7 +165,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="howBtn" type="button">📖 How to play</button>
       <button class="btn ghost small" id="menuBtnHome" type="button">☰ Menu &amp; settings</button>
     </div>
-    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.0.0</span></footer>
+    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.0.1</span></footer>
   </section>
 
   <!-- GAME -->
@@ -208,7 +208,7 @@ footer a{color:var(--cyan);text-decoration:none}
       </div>
       <p class="note" style="text-align:center">Tap a column to drop · keys 1–7 work too · settings live in the ☰ Menu</p>
     </div>
-    <footer>Kernal Konnect 4 · <span id="footVer2">v1.0.0</span></footer>
+    <footer>Kernal Konnect 4 · <span id="footVer2">v1.0.1</span></footer>
   </section>
 </div>
 
@@ -375,7 +375,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 <script>
 'use strict';
-var APP_VERSION = 'v1.0.0';
+var APP_VERSION = 'v1.0.1';
 var APP_URL = 'https://kernalkonnect4.pages.dev/';
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
