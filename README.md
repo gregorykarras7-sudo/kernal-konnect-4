@@ -72,3 +72,5 @@ Analytics: invisible GoatCounter (`cribclash.goatcounter.com`) with
 other PopMash games.
 
 **v1.1.9:** 🔊 Narrate button in How to Play / Rules (and the welcome slides) — tap to hear the rules read aloud, tap again to stop.
+
+**v1.2.4:** 🏆 After you win, the game asks if you want to save your score to the leaderboard — tap Yes, fill in your username (prefilled if you've saved before), and your score shows up on the board. No thanks = nothing is published.
