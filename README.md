@@ -49,7 +49,7 @@ every round; rematch button after each round.
   vs Hard, AI-vs-AI complete games, Hard latency)
 
 ## Version
-v1.1.5 — footer stamp in `index.html` (`APP_VERSION`), `sw.js` cache name
+v1.1.6 — footer stamp in `index.html` (`APP_VERSION`), `sw.js` cache name
 must match on every update; bump the patch each release.
 
 ## Hosting (target)
