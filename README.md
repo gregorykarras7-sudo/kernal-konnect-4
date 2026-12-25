@@ -1,5 +1,7 @@
 # Kernal Konnect 4 🍿🍬
 
+**v1.1.5:** 💬 Support & Feedback + 💡 Suggest a Game popups with fill-out fields; Send automatically emails popmashgames@gmail.com and shows a thank-you message (email/copy fallback if auto-send fails).
+
 Four in a row, PopMash style: popcorn vs candy on a glowing 7×6 board.
 Free browser game — no download, no sign-up. A PopMash game.
 
@@ -29,7 +31,7 @@ every round; rematch button after each round.
 
 ## Files
 - `index.html` — the whole game (single file, engine + UI + online rooms)
-- `manifest.json`, `sw.js` (cache `kernalkonnect4-v1.1.4`, network-first
+- `manifest.json`, `sw.js` (cache `kernalkonnect4-v1.1.5`, network-first
   navigation so refresh loads the newest version)
 - `icon.svg` / `og-card.svg` — SVG wrappers embedding the PNG art as data
   URIs, so a text-only GitHub snapshot push carries the artwork
@@ -47,7 +49,7 @@ every round; rematch button after each round.
   vs Hard, AI-vs-AI complete games, Hard latency)
 
 ## Version
-v1.1.4 — footer stamp in `index.html` (`APP_VERSION`), `sw.js` cache name
+v1.1.5 — footer stamp in `index.html` (`APP_VERSION`), `sw.js` cache name
 must match on every update; bump the patch each release.
 
 ## Hosting (target)
