@@ -1,6 +1,7 @@
 # Kernal Konnect 4 🍿🍬
 
 
+**v1.2.0:** 🔊 Sound On/Off master toggle on the home screen — controls music + sound effects together, remembered, gentler volume. Narrate fixed for Android phones: tap 🔊 Narrate in How to Play / Rules to hear them read aloud (works even if Sound is OFF).
 **v1.1.8:** ❤️ Donate button at the bottom — popmashgames@gmail.com, with a thank-you message: it helps keep these games free and supports local families in the developer's area.
 **v1.1.7:** 💬 Support & Feedback + 💡 Suggest a Game popups fixed — real buttons (not mail links), direct tap handling, centred form that always shows; Send auto-emails popmashgames@gmail.com with thank-you.
 **v1.1.5:** 💬 Support & Feedback + 💡 Suggest a Game popups with fill-out fields; Send automatically emails popmashgames@gmail.com and shows a thank-you message (email/copy fallback if auto-send fails).

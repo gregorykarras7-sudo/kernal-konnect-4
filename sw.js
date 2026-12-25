@@ -1,4 +1,4 @@
-const CACHE="kernalkonnect4-v1.1.9";
+const CACHE="kernalkonnect4-v1.2.0";
 const ASSETS=["./","./index.html","./manifest.json","./icon.svg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(u=>c.add(new Request(u,{cache:"reload"}))))).then(()=>self.skipWaiting()));
