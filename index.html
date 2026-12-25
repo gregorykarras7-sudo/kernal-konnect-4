@@ -166,7 +166,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="howBtn" type="button">📖 How to play</button>
       <button class="btn ghost small" id="menuBtnHome" type="button">☰ Menu &amp; settings</button>
     </div>
-    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.2.1</span></footer>
+    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.2.2</span></footer>
   </section>
 
   <!-- GAME -->
@@ -209,7 +209,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="exitMainMenuBtn" type="button">🚪 Exit to Main Menu</button>
       <p class="note" style="text-align:center">Tap a column to drop · keys 1–7 work too · settings live in the ☰ Menu</p>
     </div>
-    <footer>Kernal Konnect 4 · <span id="footVer2">v1.2.1</span></footer>
+    <footer>Kernal Konnect 4 · <span id="footVer2">v1.2.2</span></footer>
   </section>
 </div>
 
@@ -376,7 +376,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 <script>
 'use strict';
-var APP_VERSION = 'v1.2.1';
+var APP_VERSION = 'v1.2.2';
 var APP_URL = 'https://kernalkonnect4.pages.dev/';
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1425,7 +1425,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 })();
 </script>
 
-<!-- PopMash Support & Suggest popup v1.2.1 -->
+<!-- PopMash Support & Suggest popup v1.2.2 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1453,7 +1453,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='Kernal Konnect 4', VER='v1.2.1', EMAIL='popmashgames@gmail.com';
+ var APP='Kernal Konnect 4', VER='v1.2.2', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1591,7 +1591,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 <!-- PM-WELCOME-SLIDES -->
 <script>
 (function(){
-var D={"id": "kernal-konnect-4", "name": "Konnect 4", "slides": [["👋 Welcome to Konnect 4", ["Popcorn vs candy — connect four to win.", "Play the computer, pass and play, or invite a friend."]], ["🎮 How to Play", ["Tap a column to drop your piece.", "Take turns dropping one piece at a time."]], ["📖 Rules", ["Get 4 of yours in a row — across, up and down, or diagonal.", "Block your opponent before they connect four.", "Full board with no four in a row is a draw."]], ["⭐ Good to Know", ["Send a room link or code to play a friend.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]},KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+var D={"id": "kernal-konnect-4", "name": "Konnect 4", "slides": [["👋 Welcome to Konnect 4", ["Popcorn vs candy — connect four to win.", "Play the computer, pass and play, or invite a friend."]], ["🎮 How to Play", ["Tap a column to drop your piece.", "Take turns dropping one piece at a time."]], ["📖 Rules", ["Get 4 of yours in a row — across, up and down, or diagonal.", "Block your opponent before they connect four.", "Full board with no four in a row is a draw."]], ["⭐ Good to Know", ["Send a room link or code to play a friend.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]};window.PMWelcomeSlides=D.slides;var KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
@@ -1845,7 +1845,7 @@ function pickVoice(){
    else{if(lang==='en-gb')s+=20;else if(lang==='en-ca')s+=12;else if(lang==='en-us')s+=8;}
    if(s>bs){bs=s;best=v;}
   });
-  return best;
+  return bs<0?null:best;
  }catch(e){return null}
 }
 function setBtn(on){
@@ -1885,6 +1885,12 @@ function panelText(el){
  c.querySelectorAll('h1,h2,h3,h4,p,li,div,tr').forEach(function(n){n.appendChild(document.createTextNode('\n'));});
  return clean(c.textContent||c.innerText||'');
 }
+function welcomeText(){try{var sl=window.PMWelcomeSlides||[];var out=[];sl.forEach(function(s){if(/how to play|rules|good to know/i.test(s[0]||''))out.push(s[0]+'. '+((s[1]||[]).join(' ')));});return clean(out.join('\n'));}catch(e){return '';}}
+/* The narrator learns the How to Play + Rules slides up front: tapping
+   Narrate on the welcome speaks How to Play, Rules and Good to Know in
+   full (not just the slide on screen). Help panels speak their own text;
+   a 'More details' panel gets the basics first, then the details. */
+function narrationText(el){var wt=welcomeText();var isWelcome=!!(el.querySelector&&el.querySelector('.pmw-title'));if(isWelcome&&wt)return wt;var pt=panelText(el);if(wt&&(!pt||/^More details\b/i.test(pt)))return wt+(pt?' More details. '+pt.replace(/^More details\.?\s*/i,''):'');return pt||wt;}
 function start(btn,el){
  if(speaking){stop();return;}
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
@@ -1893,7 +1899,7 @@ function start(btn,el){
   return;
  }
  activeBtn=btn;setBtn(true);
- var text=panelText(el);
+ var text=narrationText(el);
  var parts=text?chunks(text):[];
  if(!parts.length){setBtn(false);activeBtn=null;return;}
  var gen=++generation;
@@ -1912,12 +1918,8 @@ function start(btn,el){
  });
  speaking=true;
  try{
-  var title0=el.querySelector&&el.querySelector('.pmw-title');
-  var titleText=title0?title0.textContent:'';
   var mo=new MutationObserver(function(){
    if(!document.contains(el)){stop();return;}
-   var t=el.querySelector&&el.querySelector('.pmw-title');
-   if(titleText&&t&&t.textContent!==titleText){stop();return;}
    var n=el;
    while(n&&n!==document.body){
     if(n.classList&&n.classList.contains('hidden')){stop();return;}
@@ -1969,7 +1971,7 @@ function scan(){
  document.querySelectorAll('div[aria-label="Welcome, how to play and rules"]').forEach(function(ov){
   var card=ov.firstElementChild;if(!card||card.querySelector('.pm-narrate-wrap'))return;
   var wrap=document.createElement('div');wrap.className='pm-narrate-wrap';
-  var btn=makeBtn('Narrate — hear this slide read aloud. Tap again to stop.');
+  var btn=makeBtn('Narrate — hear How to Play and Rules read aloud. Tap again to stop.');
   bindNarrate(btn,card);
   wrap.appendChild(btn);
   var body=card.querySelector('.pmw-body');
