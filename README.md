@@ -1,5 +1,7 @@
 # Kernal Konnect 4 🍿🍬
 
+
+**v1.1.7:** 💬 Support & Feedback + 💡 Suggest a Game popups fixed — real buttons (not mail links), direct tap handling, centred form that always shows; Send auto-emails popmashgames@gmail.com with thank-you.
 **v1.1.5:** 💬 Support & Feedback + 💡 Suggest a Game popups with fill-out fields; Send automatically emails popmashgames@gmail.com and shows a thank-you message (email/copy fallback if auto-send fails).
 
 Four in a row, PopMash style: popcorn vs candy on a glowing 7×6 board.
@@ -49,7 +51,7 @@ every round; rematch button after each round.
   vs Hard, AI-vs-AI complete games, Hard latency)
 
 ## Version
-v1.1.6 — footer stamp in `index.html` (`APP_VERSION`), `sw.js` cache name
+v1.1.7 — footer stamp in `index.html` (`APP_VERSION`), `sw.js` cache name
 must match on every update; bump the patch each release.
 
 ## Hosting (target)

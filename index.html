@@ -105,7 +105,7 @@ footer a{color:var(--cyan);text-decoration:none}
 .waitbox .code{font-family:'Orbitron',sans-serif;font-size:34px;font-weight:900;letter-spacing:6px;color:var(--cyan)}
 .awaybox{border:1px solid var(--gold);background:rgba(255,210,60,.12);border-radius:16px;padding:14px;margin-top:14px;font-weight:700;line-height:1.4}
 /* sheets */
-.sheetwrap{position:fixed;inset:0;background:rgba(3,4,20,.72);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheetwrap{position:fixed;inset:0;background:rgba(3,4,20,.72);z-index:20;display:flex;align-items:center;justify-content:center}
 .sheet{background:#12153f;border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:88dvh;overflow:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
 .sheet h3{font-family:'Orbitron',sans-serif;font-size:20px;letter-spacing:1px;margin-bottom:10px}
 .sheet p{color:var(--muted);font-weight:600;line-height:1.45;margin:8px 0}
@@ -166,7 +166,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="howBtn" type="button">📖 How to play</button>
       <button class="btn ghost small" id="menuBtnHome" type="button">☰ Menu &amp; settings</button>
     </div>
-    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.1.6</span></footer>
+    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.1.7</span></footer>
   </section>
 
   <!-- GAME -->
@@ -209,7 +209,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="exitMainMenuBtn" type="button">🚪 Exit to Main Menu</button>
       <p class="note" style="text-align:center">Tap a column to drop · keys 1–7 work too · settings live in the ☰ Menu</p>
     </div>
-    <footer>Kernal Konnect 4 · <span id="footVer2">v1.1.6</span></footer>
+    <footer>Kernal Konnect 4 · <span id="footVer2">v1.1.7</span></footer>
   </section>
 </div>
 
@@ -376,7 +376,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 <script>
 'use strict';
-var APP_VERSION = 'v1.1.6';
+var APP_VERSION = 'v1.1.7';
 var APP_URL = 'https://kernalkonnect4.pages.dev/';
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1424,9 +1424,9 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 })();
 </script>
 
-<!-- PopMash Support & Suggest popup v1.1.6 -->
+<!-- PopMash Support & Suggest popup v1.1.7 -->
 <style>
-.pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box}
+.pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
 .pmf-sheet{background:#172033;color:#f4f6fb;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px;padding:20px;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .pmf-sheet h3{margin:0 36px 8px 0;font-size:21px}
@@ -1452,7 +1452,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='Kernal Konnect 4', VER='v1.1.6', EMAIL='popmashgames@gmail.com';
+ var APP='Kernal Konnect 4', VER='v1.1.7', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1486,8 +1486,8 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
   document.getElementById('pmfMail').addEventListener('click',function(){if(lastPayload)location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent(lastPayload._subject)+'&body='+encodeURIComponent(lastPayload.message);});
   document.getElementById('pmfCopy').addEventListener('click',copyFallback);
  }
- function open(m){mode=m;render();ov.classList.add('open');setTimeout(function(){var f=document.getElementById(mode==='suggest'?'pmfGame':'pmfMessage');if(f)f.focus();},60);}
- function close(){ov.classList.remove('open');}
+ function open(m){mode=m;render();ov.classList.add('open');ov.style.display='flex';sheet.scrollTop=0;if(!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))setTimeout(function(){var f=document.getElementById(mode==='suggest'?'pmfGame':'pmfMessage');if(f)f.focus();},60);}
+ function close(){ov.classList.remove('open');ov.style.display='none';}
  function thanks(){
   sheet.innerHTML='<div class="pmf-thanks"><div class="pmf-big">🎉</div><h3>Thank you!</h3><p>'
    +(mode==='suggest'?'Your game suggestion was sent.':'Your message was sent.')
@@ -1550,13 +1550,22 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
  }
  ov.addEventListener('click',function(e){if(e.target===ov)close();});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('open'))close();});
+ function pmfMode(t){var hint=((t.getAttribute&&((t.getAttribute('aria-label')||'')+' '+(t.getAttribute('href')||'')))||'')+' '+(t.textContent||'');
+  return (t.hasAttribute&&t.hasAttribute('data-pmf-suggest'))||/suggest/i.test(hint)?'suggest':'support';}
+ function pmfTap(e){e.preventDefault();e.stopPropagation();open(pmfMode(e.currentTarget));}
+ function bindButtons(scope){
+  (scope||document).querySelectorAll('[data-pmf-suggest],[data-support-feedback],#mSupport,a[href^="mailto:popmashgames@gmail.com"]').forEach(function(el){
+   if(el.dataset.pmfBound)return;el.dataset.pmfBound='1';
+   if(el.id==='mSupport')el.onclick=null;
+   el.addEventListener('click',pmfTap);
+  });
+ }
  document.addEventListener('click',function(e){
   var t=e.target.closest?e.target.closest('[data-pmf-suggest],[data-support-feedback],#mSupport,a[href^="mailto:popmashgames@gmail.com"]'):null;
   if(!t)return;
   e.preventDefault();e.stopPropagation();
-  var hint=((t.getAttribute&&((t.getAttribute('aria-label')||'')+' '+(t.getAttribute('href')||'')))||'')+' '+(t.textContent||'');
-  open(t.hasAttribute('data-pmf-suggest')||/suggest/i.test(hint)?'suggest':'support');
- },true);
+  open(pmfMode(t));
+ });
  function addSuggestButtons(root){
   (root||document).querySelectorAll('[data-support-feedback],#mSupport,a[href^="mailto:popmashgames@gmail.com"]').forEach(function(el){
    if(el.dataset.pmfSuggestAdded)return;
@@ -1565,15 +1574,14 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
    var parent=el.parentElement;
    if(parent&&parent.querySelector('[data-pmf-suggest]')){el.dataset.pmfSuggestAdded='1';return;}
    el.dataset.pmfSuggestAdded='1';
-   var b=document.createElement(el.tagName==='A'?'a':'button');
-   if(el.tagName==='A'){b.href='#';}else{b.type='button';}
+   var b=document.createElement('button');b.type='button';
    b.className=el.className;b.setAttribute('data-pmf-suggest','1');b.textContent='💡 Suggest a Game';
    if(el.getAttribute('style'))b.setAttribute('style',el.getAttribute('style'));
    el.insertAdjacentElement('afterend',b);
   });
  }
- addSuggestButtons(document);
- if(window.MutationObserver){new MutationObserver(function(){addSuggestButtons(document);}).observe(document.body,{childList:true,subtree:true});}
+ addSuggestButtons(document);bindButtons(document);
+ if(window.MutationObserver){new MutationObserver(function(){addSuggestButtons(document);bindButtons(document);}).observe(document.body,{childList:true,subtree:true});}
  window.PopMashFeedback={open:open};
 })();
 </script>
