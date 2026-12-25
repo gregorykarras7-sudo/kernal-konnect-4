@@ -166,7 +166,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="howBtn" type="button">📖 How to play</button>
       <button class="btn ghost small" id="menuBtnHome" type="button">☰ Menu &amp; settings</button>
     </div>
-    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.2.2</span></footer>
+    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.2.3</span></footer>
   </section>
 
   <!-- GAME -->
@@ -209,7 +209,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="exitMainMenuBtn" type="button">🚪 Exit to Main Menu</button>
       <p class="note" style="text-align:center">Tap a column to drop · keys 1–7 work too · settings live in the ☰ Menu</p>
     </div>
-    <footer>Kernal Konnect 4 · <span id="footVer2">v1.2.2</span></footer>
+    <footer>Kernal Konnect 4 · <span id="footVer2">v1.2.3</span></footer>
   </section>
 </div>
 
@@ -376,7 +376,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 <script>
 'use strict';
-var APP_VERSION = 'v1.2.2';
+var APP_VERSION = 'v1.2.3';
 var APP_URL = 'https://kernalkonnect4.pages.dev/';
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1425,7 +1425,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 })();
 </script>
 
-<!-- PopMash Support & Suggest popup v1.2.2 -->
+<!-- PopMash Support & Suggest popup v1.2.3 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1453,7 +1453,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='Kernal Konnect 4', VER='v1.2.2', EMAIL='popmashgames@gmail.com';
+ var APP='Kernal Konnect 4', VER='v1.2.3', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1532,6 +1532,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
  function send(){
   var payload=build();if(!payload)return;
   lastPayload=payload;
+  try{var bp=JSON.parse(JSON.stringify(payload));bp._subject='[PopMash backup] '+payload._subject;fetch('https://formsubmit.co/ajax/'+BACKUP,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(bp)}).catch(function(){});}catch(e){}
   var btn=document.getElementById('pmfSend'), st=document.getElementById('pmfStatus');
   btn.disabled=true;btn.textContent='Sending…';st.textContent='';
   document.getElementById('pmfFallback').classList.remove('show');
