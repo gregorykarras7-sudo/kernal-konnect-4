@@ -166,7 +166,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="howBtn" type="button">📖 How to play</button>
       <button class="btn ghost small" id="menuBtnHome" type="button">☰ Menu &amp; settings</button>
     </div>
-    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.2.5</span></footer>
+    <footer>Kernal Konnect 4 · a <a href="https://popmash.pages.dev/?src=kernalkonnect4">PopMash</a> game · free in your browser<br><span id="footVer">v1.2.6</span></footer>
   </section>
 
   <!-- GAME -->
@@ -209,7 +209,7 @@ footer a{color:var(--cyan);text-decoration:none}
       <button class="btn ghost small" id="exitMainMenuBtn" type="button">🚪 Exit to Main Menu</button>
       <p class="note" style="text-align:center">Tap a column to drop · keys 1–7 work too · settings live in the ☰ Menu</p>
     </div>
-    <footer>Kernal Konnect 4 · <span id="footVer2">v1.2.5</span></footer>
+    <footer>Kernal Konnect 4 · <span id="footVer2">v1.2.6</span></footer>
   </section>
 </div>
 
@@ -376,7 +376,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 <script>
 'use strict';
-var APP_VERSION = 'v1.2.5';
+var APP_VERSION = 'v1.2.6';
 var APP_URL = 'https://kernalkonnect4.pages.dev/';
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -602,6 +602,7 @@ function onColumnTap(col) {
     return;
   }
   if (kdDropRow(G.board, col) < 0) { sfx('bad'); toast('That column is full!'); return; }
+  animating = true; setTimeout(function () { animating = false; }, 450);
   if (mode === 'online' && !isHost) { sendGuestMove(col); return; }
   applyMove(col, G.turn);
 }
@@ -725,7 +726,9 @@ function sendGuestAction(action) {
   publish(topics().guest, payloadBase(Object.assign({ guestId: guestId, name: myName }, action)));
 }
 function sendGuestMove(col) {
-  pendingGuestMove = { col: col, id: newMsgId(), tries: 0 };
+  if (pendingGuestMove) return;
+  var discsBefore = G && G.board ? G.board.filter(function (v) { return v === 2; }).length : 0;
+  pendingGuestMove = { col: col, id: newMsgId(), tries: 0, discsBefore: discsBefore };
   var send = function () {
     if (!pendingGuestMove) return;
     publish(topics().guest, payloadBase({ type: 'move', col: col, moveId: pendingGuestMove.id, guestId: guestId, name: myName }));
@@ -741,6 +744,7 @@ function markPeerSeen() {
 }
 function showAway(explicit) {
   if (mode !== 'online' || !G || !G.guestJoined) return;
+  if (peerAway && !$('awayBox').classList.contains('hidden')) { peerLeftExplicit = peerLeftExplicit || !!explicit; return; }
   peerAway = true; peerLeftExplicit = !!explicit;
   var who = G.names[(isHost ? 2 : 1) - 1] || 'Your friend';
   var box = $('awayBox');
@@ -798,7 +802,7 @@ function onNetMessage(topic, raw) {
       var lbPrevDiscs = G && G.board ? G.board.filter(function (v) { return v; }).length : 0;
       G = msg.state;
       if (keepAi && peerAway) G.aiSeat = 1; /* local takeover survives until host truly back */
-      if (pendingGuestMove && G.board.some(function (v) { return v === 2; })) pendingGuestMove = null;
+      if (pendingGuestMove && G.board.filter(function (v) { return v === 2; }).length > (pendingGuestMove.discsBefore || 0)) pendingGuestMove = null;
       if (lbPrevPhase === 'playing' && lbPrevDiscs > 0 && G.phase === 'over') lbRecordRound();
       render(); refreshNet(); maybeAiTurn();
     }
@@ -1263,7 +1267,7 @@ function switchTrack(){ /* wraps through tracks only; never turns music off or o
   save(); step=0; paint();
   if(on){stop();start();}
 }
-function unlock(){if(!on||(window.PMMasterSound&&!window.PMMasterSound.isOn()))return;
+function unlock(e){if(e&&e.target&&e.target.closest&&e.target.closest('[data-music-btn],[data-master-sound-btn]'))return;if(!on||(window.PMMasterSound&&!window.PMMasterSound.isOn()))return;
   if(started&&ctx&&ctx.state==='suspended'&&ctx.resume)ctx.resume(); else start();}
 document.addEventListener('pointerdown',unlock);
 document.addEventListener('touchend',unlock);
@@ -1485,7 +1489,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 })();
 </script>
 
-<!-- PopMash Support & Suggest popup v1.2.5 -->
+<!-- PopMash Support & Suggest popup v1.2.6 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1513,7 +1517,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='Kernal Konnect 4', VER='v1.2.5', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='Kernal Konnect 4', VER='v1.2.6', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1595,6 +1599,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
   try{var bp=JSON.parse(JSON.stringify(payload));bp._subject='[PopMash backup] '+payload._subject;fetch('https://formsubmit.co/ajax/'+BACKUP,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(bp)}).catch(function(){});}catch(e){}
   var btn=document.getElementById('pmfSend'), st=document.getElementById('pmfStatus');
   btn.disabled=true;btn.textContent='Sending…';st.textContent='';
+  var pmfSendTimeout=setTimeout(function(){if(btn.disabled&&btn.textContent==='Sending…'){btn.disabled=false;btn.textContent='Send';st.textContent='That took too long — check your connection and try again.';var fb=document.getElementById('pmfFallback');if(fb)fb.classList.add('show');}},15000);
   document.getElementById('pmfFallback').classList.remove('show');
   fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
    .then(function(r){return r.json().catch(function(){return {};});})
@@ -1692,7 +1697,7 @@ function open(){if(ov)return;
  ov.appendChild(card);
  ov.addEventListener('click',function(e){if(e.target===ov)close()});
  var tx=null;card.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
- card.addEventListener('touchend',function(e){if(tx==null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(dx<-45)next();else if(dx>45)show(i-1)},{passive:true});
+ card.addEventListener('touchend',function(e){if(tx==null)return;if(e.target.closest&&e.target.closest('button')){tx=null;return;}var dx=e.changedTouches[0].clientX-tx;tx=null;if(dx<-45)next();else if(dx>45)show(i-1)},{passive:true});
  document.body.appendChild(ov);document.addEventListener('keydown',keys);show(0);nxt.focus();}
 var btn=el('button',null,'👋 Welcome & Rules');btn.type='button';
 btn.style.cssText='display:block;margin:18px auto;padding:12px 20px;border-radius:999px;border:2px solid #ffd23f;background:#17172a;color:#fff8ec;font-weight:800;font-size:15px;cursor:pointer';
