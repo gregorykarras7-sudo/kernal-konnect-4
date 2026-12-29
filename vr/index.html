@@ -27,7 +27,7 @@ button.alt,a.alt{background:#17172a;border-color:#f472b6;color:#fff}
 <a class="btn alt" href="../">← Konnect 4</a>
 <a class="btn alt" href="https://popmash.pages.dev/vr/">🥽 VR Arcade</a>
 </div>
-<div class="small">Quest: Enter VR, point a controller at a column and pull the trigger to drop your popcorn disc. First to four in a row wins. No headset? Drag to look, tap a column.</div>
+<div class="small">Quest: Enter VR, point a controller at a column and pull the trigger to drop your popcorn disc. First to four in a row wins. No headset? Drag to look, tap a column. · v1.3.2</div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -62,8 +62,12 @@ function botColumn(){const valid=[];for(let c=0;c<COLS;c++)if(dropRow(board,c)>=
 function drop(c){if(over||animating)return;const r=dropRow(board,c);
  if(r<0){setStatus('That column is full — pick another');return;}
  const p=turn;board[r][c]=p;animating=true;clearGhost();
+ if(window.__vrBeep)window.__vrBeep(p===1?520:392,.09);
+ try{const ss=renderer.xr.getSession();if(ss)for(const src of ss.inputSources)
+  if(src.gamepad&&src.gamepad.hapticActuators&&src.gamepad.hapticActuators[0])
+   src.gamepad.hapticActuators[0].pulse(p===1?.5:.3,60);}catch(e){}
  animateDisc(c,r,p,()=>{animating=false;const w=winAt(board,r,c,p);
-  if(w){over=true;winCells=w;scores[p===1?'you':'bot']++;syncDiscs();showAgain();
+  if(w){over=true;winCells=w;if(window.__vrBeep){window.__vrBeep(p===1?880:220,.25);}scores[p===1?'you':'bot']++;syncDiscs();showAgain();
    setStatus(p===1?'🎉 Four in a row — you win!':'🍬 Bot gets four — bot wins.');return;}
   if(board[0].every(v=>v)){over=true;scores.draws++;showAgain();setStatus("Board full — it's a draw!");return;}
   turn=p===1?2:1;syncDiscs();
@@ -71,6 +75,7 @@ function drop(c){if(over||animating)return;const r=dropRow(board,c);
    later(()=>{if(!over&&turn===2)drop(botColumn());},650);}
   else setStatus('Your turn 🍿 — pick a column');});}
 function tapColumn(c){if(turn!==1||over||animating)return;drop(c);}
+window.__vrInProgress=()=>!over&&board&&board.some(r=>r.some(v=>v));
 
 /* ---------- scene (same pattern as LuminaChess VR) ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -119,13 +124,16 @@ for(const sx of[-1,1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.09,BY-CEL
   new THREE.MeshStandardMaterial({color:0x1e3a8a,roughness:.5}));
  leg.position.set(sx*(CELL*3.5),((BY-CELL*3)/2),BZ);scene.add(leg);}
 const scoreLbl=textPanel('',1.5,.14,'#fde68a');scoreLbl.position.set(0,.48,BZ+.1);scene.add(scoreLbl);
+const DISC_GEO=new THREE.CylinderGeometry(.078,.078,.055,32);
+const DISC_MATS={1:new THREE.MeshStandardMaterial({color:0xfacc15,roughness:.3,metalness:.1,emissive:0xfacc15,emissiveIntensity:.22}),
+ 2:new THREE.MeshStandardMaterial({color:0xec4899,roughness:.3,metalness:.1,emissive:0xec4899,emissiveIntensity:.22}),
+ g1:new THREE.MeshStandardMaterial({color:0xfacc15,roughness:.3,metalness:.1,emissive:0xfacc15,emissiveIntensity:.5,transparent:true,opacity:.55})};
+const DISC_FACES={1:textPanel('🍿',.11,.11,'#ffffff'),2:textPanel('🍬',.11,.11,'#ffffff')};
 function discMesh(p,ghost){const g=new THREE.Group();
- const col=p===1?0xfacc15:0xec4899;
- const m=new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,.055,32),
-  new THREE.MeshStandardMaterial({color:col,roughness:.3,metalness:.1,
-   emissive:col,emissiveIntensity:ghost?.5:.22,transparent:!!ghost,opacity:ghost?.55:1}));
+ const m=new THREE.Mesh(DISC_GEO,ghost?DISC_MATS.g1:DISC_MATS[p]);
  m.rotation.x=Math.PI/2;g.add(m);
- const face=textPanel(p===1?'🍿':'🍬',.11,.11,'#ffffff');face.position.z=.032;g.add(face);
+ const face=new THREE.Mesh(DISC_FACES[p].geometry,DISC_FACES[p].material);
+ face.position.z=.032;g.add(face);
  return g;}
 let discGroup=new THREE.Group();scene.add(discGroup);
 function syncDiscs(){scene.remove(discGroup);discGroup=new THREE.Group();scene.add(discGroup);
@@ -153,7 +161,8 @@ for(let c=0;c<COLS;c++){const hit=new THREE.Mesh(new THREE.PlaneGeometry(CELL,CE
   new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
  hit.position.set(cellX(c),BY+.1,BZ+.12);hit.userData.action=()=>tapColumn(c);
  hit.userData.column=c;scene.add(hit);interact.push(hit);
- const arrow=textPanel('▼',.12,.12,'#67e8f9');arrow.position.set(cellX(c),BY+CELL*3.95,BZ+.05);scene.add(arrow);}
+ const arrow=textPanel('▼',.12,.12,'#67e8f9');arrow.position.set(cellX(c),BY+CELL*3.95,BZ+.05);scene.add(arrow);
+ const num=textPanel(String(c+1),.1,.1,'#a5f3fc');num.position.set(cellX(c),BY-CELL*3.45,BZ+.05);scene.add(num);}
 let againBtn=null;
 function button3D(label,x,y,z,color,action){const g=new THREE.Group();g.position.set(x,y,z);
  const bg=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.03),new THREE.MeshStandardMaterial({color,roughness:.4,emissive:color,emissiveIntensity:.25}));
@@ -174,7 +183,7 @@ function hitAction(ray){raycaster.ray.copy(ray);
  const hits=raycaster.intersectObjects(interact,true);
  for(const h of hits){let o=h.object;while(o&&!o.userData.action)o=o.parent;
   if(o)return{group:o,dist:h.distance};}return null;}
-function pick(ray){const h=hitAction(ray);if(h)h.group.userData.action();}
+function pick(ray){if(window.__vrPanelBlocks&&window.__vrPanelBlocks(ray))return;const h=hitAction(ray);if(h)h.group.userData.action();}
 const controllers=[];
 [0,1].forEach(i=>{const ctl=renderer.xr.getController(i);
  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]),
@@ -185,7 +194,7 @@ const controllers=[];
   pick(new THREE.Ray(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
    new THREE.Vector3(0,0,-1).applyMatrix4(tempM)));});
  rig.add(ctl);});
-let drag=null,moved=0,yaw=0,pitch=-.08;
+let drag=null,moved=0,yaw=0,pitch=-.08;window.__vrResetLook=()=>{yaw=0;pitch=-.08;};
 addEventListener('pointerdown',e=>{if(e.target.closest('#ui'))return;drag=[e.clientX,e.clientY];moved=0;});
 addEventListener('pointermove',e=>{if(!drag){if(!renderer.xr.isPresenting){const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);raycaster.setFromCamera(m,camera);const h=hitAction(raycaster.ray);setHover(h?h.group:null);}return;}const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
  moved+=Math.abs(dx)+Math.abs(dy);yaw=Math.max(-.9,Math.min(.9,yaw-dx*.004));pitch=Math.max(-1,Math.min(.25,pitch-dy*.004));drag=[e.clientX,e.clientY];});
@@ -197,7 +206,9 @@ addEventListener('pointerup',e=>{const wasDrag=moved>8;drag=null;
 document.getElementById('new').onclick=()=>{if(againBtn){scene.remove(againBtn);
  interact.splice(interact.indexOf(againBtn),1);againBtn=null;}reset();};
 const enterBtn=document.getElementById('enter');
-if(navigator.xr){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{enterBtn.disabled=!ok;}).catch(()=>{});}
+if(navigator.xr){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{enterBtn.disabled=!ok;
+ if(!ok)enterBtn.textContent='🥽 VR not supported here';}).catch(()=>{enterBtn.textContent='🥽 VR not supported here';});}
+else enterBtn.textContent='🥽 VR not supported here';
 enterBtn.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
  await renderer.xr.setSession(s);document.getElementById('ui').style.display='none';
  s.addEventListener('end',()=>{document.getElementById('ui').style.display='flex';});}
@@ -294,7 +305,7 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  const pN=makePanel('Narrator',()=>setNarr(!narrOn),-1.85,.55);
  const pV=makePanel('Voice',()=>setVoice(!voiceOn),1.85,-.55);
  try{if(typeof interact!=='undefined')interact.push(pN,pV);}catch(e){}
- try{if(typeof interactives!=='undefined')interactives.push(pN,pV);}catch(e){}
+ try{if(typeof interactables!=='undefined')interactables.push(pN,pV);}catch(e){}
  
  const ui=document.getElementById('ui');
  const row=document.createElement('div');row.className='row';
@@ -328,33 +339,49 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  let menuOpen=localStorage.getItem(MK)==='1';
  let loco=localStorage.getItem(LK)||'smooth'; // smooth|fly|teleport
  let soundOn=localStorage.getItem(SK)!=='0';
+ window.__vrSoundOn=soundOn;let __ac=null;
+ window.__vrBeep=(freq,dur)=>{if(!window.__vrSoundOn)return;
+  try{__ac=__ac||new (window.AudioContext||window.webkitAudioContext)();
+   if(__ac.state==='suspended')__ac.resume();
+   const o=__ac.createOscillator(),g=__ac.createGain();
+   o.type='sine';o.frequency.value=freq||660;
+   g.gain.setValueAtTime(.12,__ac.currentTime);
+   g.gain.exponentialRampToValueAtTime(.001,__ac.currentTime+(dur||.12));
+   o.connect(g);g.connect(__ac.destination);o.start();o.stop(__ac.currentTime+(dur||.12));}catch(e){}};
  let panelH=+(localStorage.getItem(SK+'-ph')||0),panelD=+(localStorage.getItem(SK+'-pd')||0);
  function applyPanel(){menu.position.y=1.75+panelH;menu.position.z=-1.8-panelD;
   tut.position.y=1.85+panelH;tut.position.z=-2.1-panelD;
   try{if(typeof gpanel!=='undefined'){gpanel.position.y=1.8+panelH;gpanel.position.z=-2.7-panelD;
    gframe.position.y=1.8+panelH;gframe.position.z=-2.74-panelD;}}catch(e){}
   localStorage.setItem(SK+'-ph',panelH);localStorage.setItem(SK+'-pd',panelD);}
- function recenter(){rig.position.copy(rig0);rig.rotation.set(0,0,0);
+ function recenter(){try{const f=camera.getWorldDirection(new THREE.Vector3());
+   const yaw=Math.atan2(-f.x,-f.z);rig.rotation.y-=yaw;rig.updateMatrixWorld(true);
+   const cp=camera.getWorldPosition(new THREE.Vector3());
+   rig.position.x+=rig0.x-cp.x;rig.position.z+=rig0.z-cp.z;rig.position.y=rig0.y;
+  }catch(e){rig.position.copy(rig0);rig.rotation.set(0,0,0);}
+  if(window.__vrResetLook)window.__vrResetLook();
   try{const s=renderer.xr.getSession();if(s)for(const src of s.inputSources)
    if(src.gamepad&&src.gamepad.hapticActuators&&src.gamepad.hapticActuators[0])
     src.gamepad.hapticActuators[0].pulse(.7,120);}catch(e){}
   if(window.__vrSay)window.__vrSay('Recentered — facing the game.');}
  window.__vrRecenter=recenter;
  let exitArmed=false;
- function inProgress(){try{if(typeof phase!=='undefined')return phase!=='idle'&&phase!=='over';}catch(e){}
-  try{if(typeof state!=='undefined')return state==='playing'||state==='paused';}catch(e){}
-  try{if(typeof curGame!=='undefined')return !!curGame;}catch(e){}return false;}
- async function exitVR(){if(inProgress()&&!exitArmed){exitArmed=true;drawMenu();
+ function inProgress(){try{if(window.__vrInProgress)return !!window.__vrInProgress();}catch(e){}
+  try{if(typeof phase!=='undefined')return phase!=='idle'&&phase!=='over';}catch(e){}return false;}
+ async function exitVR(){if(inProgress()&&!exitArmed){exitArmed=true;drawMenu();setTimeout(()=>{if(exitArmed){exitArmed=false;drawMenu();}},5000);
    if(window.__vrSay)window.__vrSay('Game in progress. Tap Exit again to leave.');return;}
   try{const s=renderer.xr.getSession&&renderer.xr.getSession();
    if(s)await s.end();}catch(e){}
   location.href='https://popmash.pages.dev/vr/';}
  window.__vrExit=exitVR;
- let openCat=localStorage.getItem(MK+'-cat')||'Play';
+ let openCat=localStorage.getItem(MK+'-cat')||'▶ Play';
+ if(openCat==='Play')openCat='▶ Play';
  const rig0=rig.position.clone();
  // tuck scattered narrator/voice panels into the menu
  scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.parameters&&
-   Math.abs(o.geometry.parameters.width-.95)<.01&&Math.abs(o.geometry.parameters.height-.22)<.01)o.visible=false;});
+   Math.abs(o.geometry.parameters.width-.95)<.01&&Math.abs(o.geometry.parameters.height-.22)<.01){o.visible=false;
+   for(const arr of[typeof interact!=='undefined'?interact:null,typeof interactables!=='undefined'?interactables:null])
+    if(arr){const i=arr.indexOf(o);if(i>=0)arr.splice(i,1);}}});
  function domBtn(txt){return [...document.querySelectorAll('#ui button')]
    .find(b=>b.textContent.includes(txt));}
  function narrState(){const b=domBtn('Narrator');return b&&b.textContent.includes('ON');}
@@ -399,8 +426,9 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
       ['   ◀ Closer',()=>{panelD=Math.max(-.8,panelD-.1);applyPanel();drawMenu();}],
       ['   ▶ Farther',()=>{panelD=Math.min(1.2,panelD+.1);applyPanel();drawMenu();}],
       ['⌂ Reset panel height/distance',()=>{panelH=0;panelD=0;applyPanel();drawMenu();}],
-      ['🔊 Sound: '+(soundOn?'ON':'OFF'),()=>{soundOn=!soundOn;
+      ['🔊 Sound: '+(soundOn?'ON':'OFF'),()=>{soundOn=!soundOn;window.__vrSoundOn=soundOn;
         localStorage.setItem(SK,soundOn?'1':'0');
+        if(soundOn&&window.__vrBeep)window.__vrBeep(880,.1);
         try{if(typeof AC!=='undefined'&&AC){soundOn?AC.resume():AC.suspend();}}catch(e){}
         drawMenu();}]],
     '🎤 Voice':[
@@ -420,7 +448,7 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  function setMenu(on){menuOpen=on;menu.visible=on;localStorage.setItem(MK,on?'1':'0');
    if(on)drawMenu();}
  // tutorial / welcome panel
- const STEPS=[["\ud83d\udc4b Welcome!", "Drop discs into columns. First to get four in a row wins. The status panel always tells you what to do next."], ["\ud83c\udfae Controls", "Point your controller ray at cards, squares or buttons and pull the trigger to tap them. Left thumbstick moves you, right thumbstick snap-turns. Move modes (smooth, fly, teleport steps) are in Settings."], ["\ud83c\udf7f Menu", "Squeeze the grip, or press Y / B, to open the menu. Play, Settings, Voice and Help expand and collapse. The Quest Meta button is system-reserved: hold it to recenter in the system. In here, use 🎯 Recenter in Settings, or hold a thumbstick click for 1 second."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice commands on or off in the Voice menu \u2014 remembered on this device. Say: column four, or new game. Ordinary speech is ignored."], ["\u2714 Ready", "Tap Done to play. Reopen this tutorial any time from Help in the menu."]];
+ const STEPS=[["\ud83d\udc4b Welcome!", "Drop discs into columns. First to get four in a row wins. The status panel always tells you what to do next."], ["\ud83c\udfae Controls", "Point your controller ray and pull the trigger to tap. Left thumbstick moves you, right thumbstick snap-turns. Move modes (smooth, fly, teleport steps) are in Settings."], ["\ud83c\udf7f Menu", "Squeeze the grip, or press Y / B, to open the menu. Play, Settings, Voice and Help expand and collapse. The Quest Meta button is system-reserved: hold it to recenter in the system. In here, use 🎯 Recenter in Settings, or hold a thumbstick click for 1 second."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice commands on or off in the Voice menu \u2014 remembered on this device. Say: column four, or new game. Ordinary speech is ignored."], ["\u2714 Ready", "Tap Done to play. Reopen this tutorial any time from Help in the menu."]];
  const tc=document.createElement('canvas');tc.width=1100;tc.height=760;
  const ttex=new THREE.CanvasTexture(tc);ttex.colorSpace=THREE.SRGBColorSpace;
  const tut=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.17),
@@ -451,6 +479,23 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
    if(window.__vrSay)window.__vrSay(STEPS[step][0]+'. '+STEPS[step][1]);}
  function endTut(){tut.visible=false;localStorage.setItem(TK,'1');}
  window.__vrTutorial=()=>showTut(0);
+ function panelHit(ray){const targets=[];if(menu.visible)targets.push(menu);if(tut.visible)targets.push(tut);
+   if(!targets.length)return null;
+   const rc=new THREE.Raycaster(ray.origin,ray.direction);
+   return rc.intersectObjects(targets,false)[0]||null;}
+ window.__vrPanelBlocks=ray=>!!panelHit(ray);
+ let __pd=null;
+ addEventListener('pointerdown',e=>{__pd=[e.clientX,e.clientY];},true);
+ addEventListener('pointerup',e=>{if(renderer.xr.isPresenting||e.target.closest('#ui'))return;
+   if(__pd&&Math.hypot(e.clientX-__pd[0],e.clientY-__pd[1])>8)return;
+   const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+   const rc=new THREE.Raycaster();rc.setFromCamera(m,camera);
+   const hit=panelHit(rc.ray);if(!hit||!hit.uv)return;
+   e.stopImmediatePropagation();
+   const isMenu=hit.object===menu;
+   const px=hit.uv.x*(isMenu?900:1100),py=(1-hit.uv.y)*(isMenu?1720:760);
+   const b=(isMenu?hits:thits).find(h=>px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h);
+   if(b)b.fn();},true);
  window.__vrMenu=()=>setMenu(!menuOpen);
  applyPanel();if(localStorage.getItem(TK)!=='1')showTut(0);
  drawMenu();
@@ -483,8 +528,7 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
                    !!(gp.buttons[5]&&gp.buttons[5].pressed);
      if(menuBtn&&!prevBtn[key])setMenu(!menuOpen);
      prevBtn[key]=menuBtn;
-     const holdBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed)||
-                   !!(gp.buttons[5]&&gp.buttons[5].pressed);
+     const holdBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed);
      if(holdBtn){if(!holdStart[key])holdStart[key]=Date.now();
        else if(Date.now()-holdStart[key]>1000){holdStart[key]=Date.now()+99999;recenter();}}
      else holdStart[key]=0;
