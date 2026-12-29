@@ -88,20 +88,19 @@ const grid=new THREE.PolarGridHelper(8,16,8,64,0x0ea5a4,0x334155);grid.position.
 const wall=new THREE.Mesh(new THREE.CylinderGeometry(8,8,5,48,1,true),new THREE.MeshStandardMaterial({color:0x0a1030,side:THREE.BackSide}));
 wall.position.y=2.5;scene.add(wall);
 function textPanel(text,w,h,fg){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);
- const x=c.getContext('2d');x.fillStyle=fg;x.font='900 '+(c.height*.5)+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(text,c.width/2,c.height/2);
+ const x=c.getContext('2d');x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';__drawWrapped(x,text,c.width/2,c.height/2,c.width-36,c.height-10,'900',c.height*.52);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));}
 const sign=textPanel('🍿 KONNECT 4 VR',4.4,.7,'#a5f3fc');sign.position.set(0,3.15,-4.6);scene.add(sign);
-const statusCanvas=document.createElement('canvas');statusCanvas.width=1400;statusCanvas.height=150;
+const statusCanvas=document.createElement('canvas');statusCanvas.width=1400;statusCanvas.height=264;
 const statusTex=new THREE.CanvasTexture(statusCanvas);statusTex.colorSpace=THREE.SRGBColorSpace;
-const statusPanel=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.225),new THREE.MeshBasicMaterial({map:statusTex,transparent:true}));
+const statusPanel=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.4),new THREE.MeshBasicMaterial({map:statusTex,transparent:true}));
 statusPanel.position.set(0,2.42,-1.85);scene.add(statusPanel);
 function setStatus(s){statusEl.textContent=s;const x=statusCanvas.getContext('2d');
- x.clearRect(0,0,1400,150);x.fillStyle='rgba(4,20,32,.9)';x.beginPath();
- if(x.roundRect)x.roundRect(6,6,1388,138,36);else x.rect(6,6,1388,138);x.fill();
+ x.clearRect(0,0,1400,264);x.fillStyle='rgba(4,20,32,.9)';x.beginPath();
+ if(x.roundRect)x.roundRect(6,6,1388,252,36);else x.rect(6,6,1388,252);x.fill();
  x.strokeStyle='#22d3ee';x.lineWidth=5;x.stroke();x.fillStyle='#ecfeff';x.textAlign='center';x.textBaseline='middle';
- let fs=54;x.font='800 '+fs+'px system-ui';while(x.measureText(s).width>1320&&fs>26){fs-=3;x.font='800 '+fs+'px system-ui';}
- x.fillText(s,700,78);statusTex.needsUpdate=true;}
+ x.textAlign='center';x.textBaseline='middle';__drawWrapped(x,s,700,134,1300,224,'800',56);statusTex.needsUpdate=true;}
 
 /* board */
 const CELL=.21,BZ=-1.85,BY=1.32;
@@ -219,4 +218,107 @@ renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.05,(now-
    if(h&&(!best||h.dist<best.dist))best=h;}
   setHover(best?best.group:null);}
  sign.position.y=3.15+Math.sin(now*.001)*.05;renderer.render(scene,camera);});
+
+/* --- text fit: word-wrap + shrink so panel text never clips --- */
+function __wrapLines(x,text,maxW){const words=String(text).split(/\s+/).filter(Boolean);const lines=[];let cur='';
+ for(const w of words){const t=cur?cur+' '+w:w;
+  if(x.measureText(t).width<=maxW||!cur)cur=t;else{lines.push(cur);cur=w;}}
+ if(cur)lines.push(cur);return lines.length?lines:[''];}
+function __drawWrapped(x,text,cx,cy,maxW,maxH,weight,maxFs){
+ let fs=maxFs,lines=[];
+ while(fs>18){x.font=weight+' '+fs+'px system-ui';lines=__wrapLines(x,text,maxW);
+  if(lines.length*fs*1.18<=maxH)break;fs-=3;}
+ x.font=weight+' '+fs+'px system-ui';
+ const lh=fs*1.18,y0=cy-(lines.length-1)*lh/2;
+ lines.forEach((l,i)=>x.fillText(l,cx,y0+i*lh));return fs;}
+function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
+ while(x.measureText(text).width>maxW&&fs>14){fs-=3;x.font=weight+' '+fs+'px system-ui';}return fs;}
+
+/* --- narrator + voice commands (toggles remembered per device) --- */
+(function(){
+ const NK='popmash-vr-narrator-konnect4',VK='popmash-vr-voice-konnect4';
+ let narrOn=localStorage.getItem(NK)==='1',voiceOn=localStorage.getItem(VK)==='1';
+ let lastSay='',lastSayT=0,rec=null;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ function clean(s){return String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,'')
+   .replace(/[·•]/g,',').replace(/\s+/g,' ').trim();}
+ function say(s,force){if(!narrOn||!window.speechSynthesis)return;
+  const t=clean(s);if(!t||t===lastSay)return;
+  const now=Date.now();if(!force&&now-lastSayT<900&&!/win|over|solved|cleared|escaped|boom/i.test(t))return;
+  lastSay=t;lastSayT=now;
+  try{speechSynthesis.cancel();
+   const u=new SpeechSynthesisUtterance(t.length>150?t.slice(0,150):t);
+   const vs=speechSynthesis.getVoices();
+   u.voice=vs.find(v=>/en[-_]GB/i.test(v.lang)&&/male|daniel|george|arthur|brian/i.test(v.name))
+     ||vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
+   u.rate=1.02;speechSynthesis.speak(u);}catch(e){}}
+ window.__vrSay=say;
+ 
+ try{const _ss=setStatus;setStatus=function(s){_ss(s);
+  if(!/^🍿 Score \d+ · Length/.test(s))say(s);};}catch(e){}
+
+ const NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+ function numIn(t){const m=t.match(/\d+/);if(m)return +m[0];
+  for(const k in NUM)if(new RegExp('\\b'+k+'\\b').test(t))return NUM[k];return null;}
+ function cardIn(t){const ranks={ace:'A',king:'K',queen:'Q',jack:'J',ten:'10',nine:'9',eight:'8',seven:'7',six:'6',five:'5',four:'4',three:'3',two:'2'};
+  let r=null;for(const k in ranks)if(new RegExp('\\b'+k+'\\b').test(t)){r=ranks[k];break;}
+  if(!r){const m=t.match(/\b(10|[2-9])\b/);if(m)r=m[1];}
+  if(/\bace\b/.test(t))r='A';if(/\bking\b/.test(t))r='K';if(/\bqueen\b/.test(t))r='Q';if(/\bjack\b/.test(t))r='J';
+  let s=null;['spades','hearts','diamonds','clubs'].forEach((n,i)=>{if(t.includes(n.slice(0,-1)))s=i;});
+  return r?{r:r,s:s}:null;}
+ function handle(raw){const t=' '+String(raw).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()+' ';
+  if(/\bnarrator (on|off)\b/.test(t)){setNarr(t.includes('narrator on'));return;}
+  if(/\bvoice off\b/.test(t)){setVoice(false);return;}
+  
+  if(/\bnew game\b|\bstart\b/.test(t)){reset();return;}
+  if(/\b(column|drop)\b/.test(t)){const n=numIn(t);if(n>=1&&n<=7)tapColumn(n-1);}
+ }
+ function startRec(){if(!SR||rec)return;
+  try{rec=new SR();rec.lang='en-CA';rec.continuous=true;rec.interimResults=false;
+   rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)
+     if(e.results[i].isFinal)handle(e.results[i][0].transcript);};
+   rec.onend=()=>{rec=null;if(voiceOn)setTimeout(startRec,400);};
+   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceOn=false;
+     localStorage.setItem(VK,'0');paint();}};
+   rec.start();}catch(e){rec=null;}}
+ function stopRec(){if(rec){const r=rec;rec=null;try{r.onend=null;r.stop();}catch(e){}}}
+ /* in-world toggle panels */
+ const panels=[];
+ function makePanel(label,action,xPos,rotY){const c=document.createElement('canvas');c.width=640;c.height=150;
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(.95,.22),
+   new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+  m.position.set(xPos,2.62,-2.3);m.rotation.y=rotY;m.userData.action=action;
+  m.userData.tile={group:m,action:action};scene.add(m);
+  panels.push({c:c,tex:tex,label:label});return m;}
+ const pN=makePanel('Narrator',()=>setNarr(!narrOn),-1.85,.55);
+ const pV=makePanel('Voice',()=>setVoice(!voiceOn),1.85,-.55);
+ try{if(typeof interact!=='undefined')interact.push(pN,pV);}catch(e){}
+ try{if(typeof interactives!=='undefined')interactives.push(pN,pV);}catch(e){}
+ 
+ const ui=document.getElementById('ui');
+ const row=document.createElement('div');row.className='row';
+ const bN=document.createElement('button');bN.className='alt';
+ const bV=document.createElement('button');bV.className='alt';
+ bN.onclick=()=>setNarr(!narrOn);bV.onclick=()=>setVoice(!voiceOn);
+ row.appendChild(bN);row.appendChild(bV);if(ui)ui.appendChild(row);
+ const hint=document.createElement('div');hint.className='small';hint.textContent='Voice: say \'column four\' (1 to 7) or \'new game\'. Ordinary speech is ignored.';
+ if(ui)ui.appendChild(hint);
+ function paint(){bN.textContent='🔊 Narrator '+(narrOn?'ON':'OFF');
+  bV.textContent='🎤 Voice '+(SR?(voiceOn?'ON':'OFF'):'not supported here');
+  panels.forEach((p,i)=>{const on=i===0?narrOn:voiceOn;const x=p.c.getContext('2d');
+   x.clearRect(0,0,640,150);x.fillStyle=on?'rgba(20,83,45,.92)':'rgba(15,15,40,.88)';
+   x.beginPath();if(x.roundRect)x.roundRect(6,6,628,138,36);else x.rect(6,6,628,138);x.fill();
+   x.strokeStyle=on?'#4ade80':'#94a3b8';x.lineWidth=6;x.stroke();
+   x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
+   __fitLine(x,(i===0?'🔊 ':'🎤 ')+p.label+' '+(i===1&&!SR?'N/A':on?'ON':'OFF'),590,'900',58);
+   x.fillText((i===0?'🔊 ':'🎤 ')+p.label+' '+(i===1&&!SR?'N/A':on?'ON':'OFF'),320,78);
+   p.tex.needsUpdate=true;});}
+ function setNarr(on){narrOn=on;localStorage.setItem(NK,on?'1':'0');paint();
+  if(on)say('Narrator on.',true);else if(window.speechSynthesis)speechSynthesis.cancel();}
+ function setVoice(on){voiceOn=on&&!!SR;localStorage.setItem(VK,voiceOn?'1':'0');paint();
+  if(voiceOn)startRec();else stopRec();
+  if(narrOn)say(SR?('Voice '+(voiceOn?'on.':'off.')):'Voice commands are not supported in this browser.',true);}
+ paint();if(voiceOn)startRec();
+})();
 </script></body></html>
