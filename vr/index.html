@@ -27,7 +27,7 @@ button.alt,a.alt{background:#17172a;border-color:#f472b6;color:#fff}
 <a class="btn alt" href="../">← Konnect 4</a>
 <a class="btn alt" href="https://popmash.pages.dev/vr/">🥽 VR Arcade</a>
 </div>
-<div class="small">Quest: Enter VR, point a controller at a column and pull the trigger to drop your popcorn disc. First to four in a row wins. No headset? Drag to look, tap a column. · v1.3.2</div>
+<div class="small">Quest: Enter VR, point a controller at a column and pull the trigger to drop your popcorn disc. First to four in a row wins. No headset? Drag to look, tap a column. · v1.3.3</div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -96,7 +96,59 @@ function textPanel(text,w,h,fg){const c=document.createElement('canvas');c.width
  const x=c.getContext('2d');x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';__drawWrapped(x,text,c.width/2,c.height/2,c.width-36,c.height-10,'900',c.height*.52);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));}
-const sign=textPanel('🍿 KONNECT 4 VR',4.4,.7,'#a5f3fc');sign.position.set(0,3.15,-4.6);scene.add(sign);
+/* Prominent in-world thumbnail banner: drawn canvas texture, behind/above the
+   play area (z=-4.8, centre y=3.55), never added to the interactables, so it
+   cannot block controller rays or taps on the game. */
+function makeVrBanner(){
+ const c=document.createElement('canvas');c.width=1600;c.height=540;
+ const x=c.getContext('2d');
+ const rr=(a,b,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);};
+ const grad=x.createLinearGradient(0,0,1600,540);
+ grad.addColorStop(0,'#164e63');grad.addColorStop(.55,'#0a0c28');grad.addColorStop(1,'#500724');
+ rr(8,8,1584,524,48);x.fillStyle=grad;x.fill();
+ x.lineWidth=10;x.strokeStyle='#22d3ee';x.stroke();
+ rr(30,30,1540,480,36);x.lineWidth=3;x.strokeStyle='rgba(250,204,21,.75)';x.stroke();
+ /* thumbnail panel (left) */
+ x.save();rr(52,52,500,436,32);x.clip();
+ x.fillStyle='#1d4ed8';x.fillRect(52,52,500,436);
+ const discs={'5,0':'#facc15','5,1':'#facc15','5,2':'#ec4899','5,3':'#facc15','5,4':'#ec4899','5,5':'#ec4899','5,6':'#facc15','4,1':'#ec4899','4,2':'#facc15','4,3':'#ec4899','4,4':'#facc15','4,5':'#facc15','3,2':'#facc15','3,3':'#facc15','3,4':'#ec4899','2,3':'#facc15'};
+ for(let r=0;r<6;r++)for(let col=0;col<7;col++){
+  const cx=92+col*68,cy=96+r*68;
+  x.beginPath();x.arc(cx,cy,29,0,7);x.fillStyle='#0a0c28';x.fill();
+  const d=discs[r+','+col];
+  if(d){x.beginPath();x.arc(cx,cy,26,0,7);x.fillStyle=d;x.fill();
+   x.font='30px system-ui,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
+   x.fillText(d==='#facc15'?'\u{1F37F}':'\u{1F36C}',cx,cy+2);}
+  x.beginPath();x.arc(cx,cy,29,0,7);x.lineWidth=3;x.strokeStyle='rgba(103,232,249,.8)';x.stroke();}
+ x.lineWidth=12;x.strokeStyle='#ffffff';x.lineCap='round';
+ x.beginPath();x.moveTo(92+1*68,96+5*68);x.lineTo(92+4*68,96+2*68);x.stroke();
+ x.restore();
+ rr(52,52,500,436,32);x.lineWidth=6;x.strokeStyle='#22d3ee';x.stroke();
+ /* PopMash branding + exact title (right) */
+ x.textAlign='left';x.textBaseline='middle';
+ x.fillStyle='#facc15';x.font='900 58px system-ui,Arial,sans-serif';
+ x.fillText('\u{1F37F} PopMash Games',600,104);
+ let fs=124;x.font='900 '+fs+'px system-ui,Arial,sans-serif';
+ while(x.measureText('Kernal Konnect 4').width>940&&fs>40){fs-=4;x.font='900 '+fs+'px system-ui,Arial,sans-serif';}
+ x.shadowColor='#22d3ee';x.shadowBlur=26;x.fillStyle='#ffffff';
+ x.fillText('Kernal Konnect 4',596,222);x.shadowBlur=0;
+ x.fillStyle='#a5f3fc';x.font='800 52px system-ui,Arial,sans-serif';
+ x.fillText('Four in a row \u2014 popcorn vs candy!',600,322);
+ rr(600,376,210,74,37);x.fillStyle='#22d3ee';x.fill();
+ x.fillStyle='#0a0c28';x.font='900 46px system-ui,Arial,sans-serif';x.textAlign='center';
+ x.fillText('\u{1F97D} VR',705,415);
+ x.textAlign='left';x.fillStyle='#e2e8f0';x.font='700 44px system-ui,Arial,sans-serif';
+ x.fillText('Pop in. Play free.',842,415);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const g=new THREE.Group();
+ const glow=new THREE.Mesh(new THREE.PlaneGeometry(5.62,2.02),
+  new THREE.MeshBasicMaterial({color:0x22d3ee,transparent:true,opacity:.16,depthWrite:false}));
+ glow.position.z=-.03;g.add(glow);
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.82),
+  new THREE.MeshBasicMaterial({map:t,transparent:true}));
+ g.add(face);return g;}
+const sign=makeVrBanner();sign.position.set(0,3.55,-4.8);sign.rotation.x=.1;scene.add(sign);
 const statusCanvas=document.createElement('canvas');statusCanvas.width=1400;statusCanvas.height=264;
 const statusTex=new THREE.CanvasTexture(statusCanvas);statusTex.colorSpace=THREE.SRGBColorSpace;
 const statusPanel=new THREE.Mesh(new THREE.PlaneGeometry(2.1,.4),new THREE.MeshBasicMaterial({map:statusTex,transparent:true}));
@@ -228,7 +280,7 @@ renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.05,(now-
    const h=hitAction(ray);ctl.userData.line.scale.z=h?h.dist:4;
    if(h&&(!best||h.dist<best.dist))best=h;}
   setHover(best?best.group:null);}
- sign.position.y=3.15+Math.sin(now*.001)*.05;renderer.render(scene,camera);});
+ sign.position.y=3.55+Math.sin(now*.001)*.05;renderer.render(scene,camera);});
 
 /* --- text fit: word-wrap + shrink so panel text never clips --- */
 function __wrapLines(x,text,maxW){const words=String(text).split(/\s+/).filter(Boolean);const lines=[];let cur='';
