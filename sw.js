@@ -1,5 +1,5 @@
-const CACHE="kernalkonnect4-v1.2.6";
-const ASSETS=["./","./index.html","./manifest.json","./icon.svg"];
+const CACHE="kernalkonnect4-v1.2.7";
+const ASSETS=["./","./index.html","./manifest.json","./vr/","./vr/index.html","./icon.svg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(u=>c.add(new Request(u,{cache:"reload"}))))).then(()=>self.skipWaiting()));
 });
@@ -13,8 +13,8 @@ self.addEventListener("fetch",e=>{
   if(url.origin!==self.location.origin)return; // relays/CDN untouched
   if(req.mode==="navigate"||url.pathname.endsWith(".html")||url.pathname.endsWith("/")){
     e.respondWith(fetch(req,{cache:"no-store"}).then(res=>{
-      const copy=res.clone();caches.open(CACHE).then(c=>c.put("./index.html",copy));return res;
-    }).catch(()=>caches.match("./index.html")));
+      const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));return res;
+    }).catch(()=>caches.match(req,{ignoreSearch:true}).then(hit=>hit||caches.match("./index.html"))));
     return;
   }
   e.respondWith(caches.match(req).then(hit=>hit||fetch(req).then(res=>{
